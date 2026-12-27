@@ -30,13 +30,13 @@ function Core({ active }: { active: number }) {
     <svg viewBox="0 0 400 400" className="size-full overflow-visible" aria-hidden>
       <defs>
         <radialGradient id="core-g">
-          <stop offset="0" stopColor="#d1fae5" />
-          <stop offset=".45" stopColor="#34e3a4" />
-          <stop offset="1" stopColor="#34e3a4" stopOpacity="0" />
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".45" stopColor="#f5f5f5" />
+          <stop offset="1" stopColor="#f5f5f5" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="halo-g">
-          <stop offset="0" stopColor="#34e3a4" stopOpacity=".22" />
-          <stop offset="1" stopColor="#34e3a4" stopOpacity="0" />
+          <stop offset="0" stopColor="#f5f5f5" stopOpacity=".22" />
+          <stop offset="1" stopColor="#f5f5f5" stopOpacity="0" />
         </radialGradient>
       </defs>
 
@@ -52,22 +52,22 @@ function Core({ active }: { active: number }) {
             className="orbit"
             style={{ animationDuration: `${ring.dur}s`, animationDirection: i % 2 ? "normal" : "reverse" }}
           >
-            <circle cx="200" cy="200" r={ring.r} fill="none" stroke={on ? "rgba(52,227,164,.45)" : "var(--color-line-strong)"} strokeWidth={on ? 1 : 0.6}
+            <circle cx="200" cy="200" r={ring.r} fill="none" stroke={on ? "rgba(245,245,245,.45)" : "var(--color-line-strong)"} strokeWidth={on ? 1 : 0.6}
               strokeDasharray={i === 3 ? "2 6" : undefined} style={{ transition: "stroke .5s" }} />
             {/* spokes to the core for the active layer */}
             {nodes.map((p, k) => (
-              <line key={`s${k}`} x1="200" y1="200" x2={p.x} y2={p.y} stroke="#34e3a4" strokeWidth=".6"
+              <line key={`s${k}`} x1="200" y1="200" x2={p.x} y2={p.y} stroke="#f5f5f5" strokeWidth=".6"
                 strokeOpacity={active === i ? 0.35 : 0} style={{ transition: "stroke-opacity .6s" }} />
             ))}
             {/* outer layer cross-links when "connected" is active */}
             {i === 3 && nodes.map((p, k) => {
               const q = point(rings[2].r, k % rings[2].count, rings[2].count, 2 * 17);
-              return <line key={`c${k}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#34e3a4" strokeWidth=".5" strokeOpacity={active === 3 ? 0.3 : 0} style={{ transition: "stroke-opacity .6s" }} />;
+              return <line key={`c${k}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="#f5f5f5" strokeWidth=".5" strokeOpacity={active === 3 ? 0.3 : 0} style={{ transition: "stroke-opacity .6s" }} />;
             })}
             {nodes.map((p, k) => (
               <g key={`n${k}`}>
                 <circle cx={p.x} cy={p.y} r={on ? 9 : 0} fill="url(#core-g)" opacity=".35" style={{ transition: "r .5s" }} />
-                <circle cx={p.x} cy={p.y} r={on ? 3.2 : 2.2} fill={on ? "#a7f3d0" : "#6c7570"} style={{ transition: "all .5s" }} />
+                <circle cx={p.x} cy={p.y} r={on ? 3.2 : 2.2} fill={on ? "#ffffff" : "#737373"} style={{ transition: "all .5s" }} />
               </g>
             ))}
           </g>
@@ -75,8 +75,8 @@ function Core({ active }: { active: number }) {
       })}
 
       <circle cx="200" cy="200" r="46" fill="url(#core-g)" className={active === 0 ? "core-pulse core-pulse-strong" : "core-pulse"} />
-      <circle cx="200" cy="200" r="15" fill="#0f1211" stroke="#34e3a4" strokeWidth="1.2" />
-      <circle cx="200" cy="200" r="4.5" fill="#34e3a4" />
+      <circle cx="200" cy="200" r="15" fill="#0e0e0e" stroke="#f5f5f5" strokeWidth="1.2" />
+      <circle cx="200" cy="200" r="4.5" fill="#f5f5f5" />
     </svg>
   );
 }
@@ -102,7 +102,7 @@ export function IntelligenceCore() {
             const on = active === i;
             return (
               <li key={c.key} className="relative">
-                {on && <motion.span layoutId="cap-bar" className="absolute -left-px top-0 h-full w-px bg-lime shadow-[0_0_12px_rgba(52,227,164,.8)]" aria-hidden />}
+                {on && <motion.span layoutId="cap-bar" className="absolute -left-px top-0 h-full w-px bg-lime shadow-[0_0_12px_rgba(245,245,245,.8)]" aria-hidden />}
                 <button onClick={() => choose(i)} aria-pressed={on} className="group w-full py-5 pl-6 text-left md:pl-8">
                   <span className="flex items-center gap-3">
                     <c.icon className={cn("size-[18px] transition-colors duration-300", on ? "text-lime" : "text-subtle group-hover:text-muted")} aria-hidden />

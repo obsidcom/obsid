@@ -9,7 +9,7 @@ export function StatusDot({ status, size = "sm", className }: { status: keyof ty
   return (
     <span className={cn("relative inline-flex shrink-0", dim, className)} aria-hidden>
       {live && <span className="absolute inset-0 animate-ping rounded-full bg-lime/60 [animation-duration:2.4s]" />}
-      <span className={cn("relative rounded-full", dim, tones[status], size === "md" && "ring-4 ring-base", (live || status === "completed") && "shadow-[0_0_8px_2px_rgba(52,227,164,0.45)]")} />
+      <span className={cn("relative rounded-full", dim, tones[status], size === "md" && "ring-4 ring-base", (live || status === "completed") && "shadow-[0_0_8px_2px_rgba(245,245,245,0.45)]")} />
     </span>
   );
 }

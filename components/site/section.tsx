@@ -8,9 +8,9 @@ import { Reveal, RevealGroup, RevealItem } from "./reveal";
  * page reads as one continuous surface rather than stacked boxes.
  */
 const glows = {
-  left: "bg-[radial-gradient(40%_50%_at_0%_40%,rgba(52,227,164,0.06),transparent_70%)]",
-  right: "bg-[radial-gradient(40%_50%_at_100%_45%,rgba(52,227,164,0.06),transparent_70%)]",
-  center: "bg-[radial-gradient(45%_45%_at_50%_60%,rgba(52,227,164,0.07),transparent_70%)]",
+  left: "bg-[radial-gradient(40%_50%_at_0%_40%,rgba(245,245,245,0.06),transparent_70%)]",
+  right: "bg-[radial-gradient(40%_50%_at_100%_45%,rgba(245,245,245,0.06),transparent_70%)]",
+  center: "bg-[radial-gradient(45%_45%_at_50%_60%,rgba(245,245,245,0.07),transparent_70%)]",
 };
 
 /** Cinematic band behind a section's heading: strongest top-right, fading before the content below. */
@@ -30,7 +30,7 @@ export function Section({ id, className, children, divider = false, glow, scene 
       {divider && (
         <div className="absolute inset-x-0 top-0 mx-auto max-w-[76rem]" aria-hidden>
           <div className="divider" />
-          <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime shadow-[0_0_12px_3px_rgba(52,227,164,0.45)]" />
+          <span className="absolute left-1/2 top-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime shadow-[0_0_12px_3px_rgba(245,245,245,0.45)]" />
         </div>
       )}
       <div className="container-x">{children}</div>
@@ -88,7 +88,7 @@ export function PageHero({ eyebrow, title, text, children, scene }: { eyebrow: s
       ) : (
         <div className="grid-bg absolute inset-0 opacity-50" aria-hidden />
       )}
-      <div className="glow-layer absolute inset-x-0 -top-40 h-[520px] bg-[radial-gradient(50%_60%_at_50%_30%,rgba(52,227,164,0.10),transparent_70%)]" aria-hidden />
+      <div className="glow-layer absolute inset-x-0 -top-40 h-[520px] bg-[radial-gradient(50%_60%_at_50%_30%,rgba(245,245,245,0.10),transparent_70%)]" aria-hidden />
       <div className="container-x relative">
         <Reveal className="max-w-3xl">
           <p className="eyebrow flex items-center gap-3"><span className="h-px w-6 bg-lime/70" aria-hidden />{eyebrow}</p>

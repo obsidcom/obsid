@@ -33,7 +33,7 @@ function Connector() {
   return (
     <div className="relative flex h-8 shrink-0 items-center justify-center lg:h-auto lg:w-8" aria-hidden>
       <span className="h-full w-px bg-gradient-to-b from-lime/10 via-lime/60 to-lime/10 lg:h-px lg:w-full lg:bg-gradient-to-r" />
-      <span className="pulse-soft absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(52,227,164,.5)]" />
+      <span className="pulse-soft absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(245,245,245,.5)]" />
     </div>
   );
 }
@@ -67,7 +67,7 @@ export function ArchitectureFlow() {
           </div>
           <div className="relative flex h-8 items-center justify-center" aria-hidden>
             <span className="h-full w-px bg-gradient-to-b from-lime/10 via-lime/60 to-lime/10" />
-            <span className="pulse-soft absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(52,227,164,.5)]" />
+            <span className="pulse-soft absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(245,245,245,.5)]" />
           </div>
           <div>
             <div className="card p-4">

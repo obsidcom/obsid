@@ -81,7 +81,7 @@ export function Navbar() {
                     <motion.span layoutId="nav-hover" className="absolute inset-0 rounded-full bg-elevated/80" transition={{ type: "spring", stiffness: 420, damping: 36 }} aria-hidden />
                   )}
                   {active && (
-                    <motion.span layoutId="nav-active" className="absolute -bottom-[3px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_10px_2px_rgba(52,227,164,0.6)]" transition={{ type: "spring", stiffness: 380, damping: 32 }} aria-hidden />
+                    <motion.span layoutId="nav-active" className="absolute -bottom-[3px] left-1/2 size-1 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_10px_2px_rgba(245,245,245,0.6)]" transition={{ type: "spring", stiffness: 380, damping: 32 }} aria-hidden />
                   )}
                 </li>
               );
@@ -122,7 +122,7 @@ export function Navbar() {
             transition={{ duration: 0.3 }}
             className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-base/95 backdrop-blur-2xl xl:hidden"
           >
-            <div className="glow-layer pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(52,227,164,0.12),transparent_70%)]" aria-hidden />
+            <div className="glow-layer pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(60%_70%_at_80%_0%,rgba(245,245,245,0.12),transparent_70%)]" aria-hidden />
             <motion.div
               className="container-x relative flex min-h-full flex-col pb-[max(2rem,env(safe-area-inset-bottom))] pt-6"
               initial="hidden"
@@ -141,7 +141,7 @@ export function Navbar() {
                         className={cn("group flex items-center justify-between border-b border-line/60 py-[1.05rem] font-display text-[1.65rem] font-medium tracking-[-0.03em] transition-colors", active ? "text-fg" : "text-muted active:text-fg")}
                       >
                         <span className="flex items-center gap-3">
-                          <span className={cn("size-1.5 rounded-full transition-colors", active ? "bg-lime shadow-[0_0_10px_2px_rgba(52,227,164,0.5)]" : "bg-line-strong")} aria-hidden />
+                          <span className={cn("size-1.5 rounded-full transition-colors", active ? "bg-lime shadow-[0_0_10px_2px_rgba(245,245,245,0.5)]" : "bg-line-strong")} aria-hidden />
                           {item.label}
                         </span>
                         <ArrowUpRight className="size-5 text-subtle transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-lime" aria-hidden />

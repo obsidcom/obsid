@@ -10,10 +10,10 @@ function Constellation() {
   return (
     <svg viewBox="0 0 340 260" className="absolute -right-6 -top-4 h-56 w-auto opacity-70 transition-opacity duration-500 group-hover:opacity-100 md:h-72" aria-hidden>
       {links.map(([a, b], i) => (
-        <line key={i} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke="#34e3a4" strokeOpacity=".22" strokeWidth=".8" className={i % 3 === 0 ? "flow-line" : undefined} />
+        <line key={i} x1={pts[a][0]} y1={pts[a][1]} x2={pts[b][0]} y2={pts[b][1]} stroke="#f5f5f5" strokeOpacity=".22" strokeWidth=".8" className={i % 3 === 0 ? "flow-line" : undefined} />
       ))}
       {pts.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r={i === 5 ? 4 : 2} fill={i === 5 ? "#34e3a4" : "#9aa39e"} className={i === 5 ? "pulse-soft" : undefined} />
+        <circle key={i} cx={x} cy={y} r={i === 5 ? 4 : 2} fill={i === 5 ? "#f5f5f5" : "#a3a3a3"} className={i === 5 ? "pulse-soft" : undefined} />
       ))}
     </svg>
   );

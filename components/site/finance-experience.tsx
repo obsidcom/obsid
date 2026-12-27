@@ -38,7 +38,7 @@ export function FinanceExperience() {
 
   return (
     <div className="card relative overflow-hidden">
-      <div className="glow-layer pointer-events-none absolute -right-32 -top-32 size-96 bg-[radial-gradient(closest-side,rgba(52,227,164,0.10),transparent)]" aria-hidden />
+      <div className="glow-layer pointer-events-none absolute -right-32 -top-32 size-96 bg-[radial-gradient(closest-side,rgba(245,245,245,0.10),transparent)]" aria-hidden />
 
       <div className="relative flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
         <p className="text-sm text-muted">Portfolio overview</p>
@@ -73,7 +73,7 @@ export function FinanceExperience() {
         <div className="mt-9">
           <div className="flex justify-between text-xs text-subtle"><span>Steadier</span><span>More movement</span></div>
           <div className="relative mt-3 h-px bg-gradient-to-r from-line-strong via-lime/50 to-lime">
-            <motion.span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-base bg-lime shadow-[0_0_14px_3px_rgba(52,227,164,.45)]"
+            <motion.span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-base bg-lime shadow-[0_0_14px_3px_rgba(245,245,245,.45)]"
               animate={{ left: `${profile.position * 100}%` }} transition={{ type: "spring", stiffness: 140, damping: 20 }} aria-hidden />
           </div>
         </div>

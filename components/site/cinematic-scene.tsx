@@ -30,8 +30,8 @@ interface Ctx2 {
   /** per-scene persistent state, reset on resize */ state: Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 }
 
-const LIME = "52,227,164";
-const STRAND = "214,245,232";
+const LIME = "245,245,245";
+const STRAND = "235,235,235";
 
 const rotY = (p: P3, a: number): P3 => ({ x: p.x * Math.cos(a) + p.z * Math.sin(a), y: p.y, z: -p.x * Math.sin(a) + p.z * Math.cos(a) });
 const rotX = (p: P3, a: number): P3 => ({ x: p.x, y: p.y * Math.cos(a) - p.z * Math.sin(a), z: p.y * Math.sin(a) + p.z * Math.cos(a) });
@@ -605,10 +605,10 @@ function core(input: Ctx2) {
     if (edges.has(key)) continue;
     edges.add(key);
     const front = (W[a].z + W[b].z) / 2 < 0;
-    glowLine(ctx, P[a].x, P[a].y, P[b].x, P[b].y, front ? 0.85 : 0.22, front ? "209,250,229" : STRAND, front ? 1.3 : 0.7);
+    glowLine(ctx, P[a].x, P[a].y, P[b].x, P[b].y, front ? 0.85 : 0.22, front ? "255,255,255" : STRAND, front ? 1.3 : 0.7);
   }
   // light gathering at the apex
-  dot(ctx, P[0].x, P[0].y, 1.8, 0.95, "209,250,229", R * 0.35);
+  dot(ctx, P[0].x, P[0].y, 1.8, 0.95, "255,255,255", R * 0.35);
 
   // drifting motes rising past the crystal
   for (let i = 0; i < (small ? 14 : 26); i++) {
@@ -674,9 +674,9 @@ export function CinematicScene({ variant, className, focus = "center", aurora = 
       ];
       for (const b of blobs) {
         const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        g.addColorStop(0, `rgba(40,190,135,${b.a * intensity})`);
-        g.addColorStop(0.55, `rgba(20,130,95,${b.a * 0.35 * intensity})`);
-        g.addColorStop(1, "rgba(20,130,95,0)");
+        g.addColorStop(0, `rgba(140,140,140,${b.a * intensity})`);
+        g.addColorStop(0.55, `rgba(70,70,70,${b.a * 0.35 * intensity})`);
+        g.addColorStop(1, "rgba(70,70,70,0)");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
       }

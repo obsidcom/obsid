@@ -8,7 +8,7 @@ export function FinalCta() {
     <section className="py-20 md:py-28">
       <div className="container-x">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface/80 px-6 py-20 shadow-[0_40px_120px_-60px_rgba(52,227,164,0.35)] text-center md:px-12 md:py-28">
+          <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-surface/80 px-6 py-20 shadow-[0_40px_120px_-60px_rgba(245,245,245,0.35)] text-center md:px-12 md:py-28">
             <NeuralField className="absolute inset-0 size-full opacity-50" density={0.5} />
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_10%,var(--color-surface)_75%)]" aria-hidden />
             <div className="relative">

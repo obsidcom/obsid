@@ -222,7 +222,7 @@ export function AssistantView() {
               </div>
             ) : messages.length === 0 && !loading ? (
               <div className="mx-auto flex max-w-xl flex-col items-center py-6 text-center md:py-12">
-                <span className="relative grid size-14 place-items-center rounded-2xl border border-lime/30 bg-lime/10 text-lime shadow-[0_0_40px_-8px_rgba(52,227,164,0.5)]">
+                <span className="relative grid size-14 place-items-center rounded-2xl border border-lime/30 bg-lime/10 text-lime shadow-[0_0_40px_-8px_rgba(245,245,245,0.5)]">
                   {agent ? <Bot className="size-6" aria-hidden /> : <Sparkles className="size-6" aria-hidden />}
                 </span>
                 <h2 className="mt-5 font-display text-2xl font-medium tracking-tight">{agent ? `Talk to ${agent.name}` : "How can I help?"}</h2>
@@ -272,7 +272,7 @@ export function AssistantView() {
 
         {/* Composer */}
         <form onSubmit={(e) => { e.preventDefault(); send(input); }}
-          className="mt-3 flex items-end gap-2 rounded-[1.25rem] border border-line bg-surface p-2 transition-colors focus-within:border-lime/50 focus-within:shadow-[0_0_0_4px_rgba(52,227,164,0.06)]">
+          className="mt-3 flex items-end gap-2 rounded-[1.25rem] border border-line bg-surface p-2 transition-colors focus-within:border-lime/50 focus-within:shadow-[0_0_0_4px_rgba(245,245,245,0.06)]">
           <label htmlFor="chat-input" className="sr-only">Message</label>
           <textarea
             id="chat-input"

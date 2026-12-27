@@ -87,7 +87,7 @@ export function NeuralField({ className, density = 1, pulses: withPulses = true 
       ctx.clearRect(0, 0, w, h);
 
       for (const d of dust) {
-        ctx.fillStyle = `rgba(167,243,208,${d.a})`;
+        ctx.fillStyle = `rgba(255,255,255,${d.a})`;
         ctx.fillRect(d.x, d.y, d.r, d.r);
       }
 
@@ -97,7 +97,7 @@ export function NeuralField({ className, density = 1, pulses: withPulses = true 
         if (!a || !b) continue;
         const z = (a.z + b.z) / 2;
         const hub = a.hub || b.hub;
-        ctx.strokeStyle = `rgba(52,227,164,${k * z * (hub ? 0.34 : 0.17)})`;
+        ctx.strokeStyle = `rgba(245,245,245,${k * z * (hub ? 0.34 : 0.17)})`;
         ctx.lineWidth = (hub ? 0.9 : 0.55) * (0.6 + z * 0.5);
         ctx.beginPath();
         ctx.moveTo(px(a), py(a));
@@ -111,8 +111,8 @@ export function NeuralField({ className, density = 1, pulses: withPulses = true 
         const y = py(a) + (py(b) - py(a)) * p.t;
         const fade = Math.sin(Math.PI * p.t);
         const g = ctx.createRadialGradient(x, y, 0, x, y, 7);
-        g.addColorStop(0, `rgba(209,250,229,${0.85 * fade})`);
-        g.addColorStop(1, "rgba(52,227,164,0)");
+        g.addColorStop(0, `rgba(255,255,255,${0.85 * fade})`);
+        g.addColorStop(1, "rgba(245,245,245,0)");
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.arc(x, y, 7, 0, Math.PI * 2);
@@ -125,15 +125,15 @@ export function NeuralField({ className, density = 1, pulses: withPulses = true 
         if (n.hub) {
           const R = 16 + n.z * 10;
           const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-          g.addColorStop(0, `rgba(52,227,164,${0.26 * pulse * n.z})`);
-          g.addColorStop(1, "rgba(52,227,164,0)");
+          g.addColorStop(0, `rgba(245,245,245,${0.26 * pulse * n.z})`);
+          g.addColorStop(1, "rgba(245,245,245,0)");
           ctx.fillStyle = g;
           ctx.beginPath();
           ctx.arc(x, y, R, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = `rgba(167,243,208,${(0.55 + 0.4 * n.z) * pulse})`;
+          ctx.fillStyle = `rgba(255,255,255,${(0.55 + 0.4 * n.z) * pulse})`;
         } else {
-          ctx.fillStyle = `rgba(238,241,236,${0.18 + n.z * 0.42})`;
+          ctx.fillStyle = `rgba(240,240,240,${0.18 + n.z * 0.42})`;
         }
         ctx.beginPath();
         ctx.arc(x, y, n.r, 0, Math.PI * 2);

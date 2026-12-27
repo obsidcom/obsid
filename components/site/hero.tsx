@@ -48,13 +48,13 @@ export function Hero() {
 
       {/* Atmosphere: legibility scrim on the text side, lime light, seamless fade into the next section */}
       <div className="absolute inset-0 -z-10 [mask-image:linear-gradient(180deg,transparent_0%,black_14%,black_86%,transparent_100%)] bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-base)_85%,transparent)_0%,color-mix(in_oklab,var(--color-base)_65%,transparent)_35%,transparent_70%)] max-md:bg-[linear-gradient(180deg,transparent_0%,color-mix(in_oklab,var(--color-base)_55%,transparent)_45%,color-mix(in_oklab,var(--color-base)_65%,transparent)_75%,transparent_100%)]" aria-hidden />
-      <div className="glow-layer absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_75%_40%,rgba(52,227,164,0.10),transparent_70%)]" aria-hidden />
+      <div className="glow-layer absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_75%_40%,rgba(245,245,245,0.10),transparent_70%)]" aria-hidden />
 
       <motion.div className="container-x py-20 sm:py-24" style={reduce ? undefined : { y: contentY }}>
         <div className="max-w-[52rem]">
           <motion.p className="eyebrow-pill" {...fade(0.1)}>
             <span className="relative flex size-5 items-center justify-center rounded-full bg-lime/15">
-              <span className="pulse-soft size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(52,227,164,0.6)]" />
+              <span className="pulse-soft size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(245,245,245,0.6)]" />
             </span>
             OBSID · AI Network
           </motion.p>

@@ -73,7 +73,7 @@ export function WorldLinks({ items }: { items: { label: string; text: string; hr
       {items.map((it) => (
         <li key={it.href}>
           <Link href={it.href} className="group flex items-center gap-4 py-4 transition-colors">
-            <span className="size-1.5 shrink-0 rounded-full bg-line-strong transition-all duration-300 group-hover:bg-lime group-hover:shadow-[0_0_10px_2px_rgba(52,227,164,0.5)]" aria-hidden />
+            <span className="size-1.5 shrink-0 rounded-full bg-line-strong transition-all duration-300 group-hover:bg-lime group-hover:shadow-[0_0_10px_2px_rgba(245,245,245,0.5)]" aria-hidden />
             <span className="min-w-0 flex-1">
               <span className="block font-display text-lg tracking-tight transition-colors group-hover:text-lime-soft">{it.label}</span>
               <span className="block text-sm text-subtle">{it.text}</span>

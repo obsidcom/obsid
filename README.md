@@ -6,7 +6,7 @@
 
 **An interconnected intelligence network where systems, ideas, and intelligence evolve together.**
 
-An AI workspace (assistant, agent studio, workspace, and finance intelligence) wrapped in a cinematic, emerald-on-black web experience.
+An AI workspace (assistant, agent studio, workspace, and finance intelligence) wrapped in a cinematic, monochrome black-and-white web experience.
 
 [![CI](https://github.com/obsidcom/obsid/actions/workflows/ci.yml/badge.svg)](https://github.com/obsidcom/obsid/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
@@ -343,13 +343,15 @@ Found a vulnerability? Please follow [SECURITY.md](SECURITY.md) and don't open a
 
 | Token | Value | Use |
 |---|---|---|
-| `--color-ink` | `#050706` | Deepest background |
-| `--color-base` | `#08090a` | Page background |
-| `--color-surface` | `#0f1312` | Cards |
-| `--color-elevated` | `#151a18` | Raised surfaces |
-| `--color-lime` | `#34e3a4` | Emerald accent |
-| `--color-lime-soft` | `#a7f3d0` | Mint highlights |
-| `--color-lime-deep` | `#0f9f6e` | Deep emerald |
+| `--color-ink` | `#000000` | Deepest background |
+| `--color-base` | `#000000` | Page background |
+| `--color-surface` | `#0a0a0a` | Cards |
+| `--color-elevated` | `#121212` | Raised surfaces |
+| `--color-lime` | `#f5f5f5` | Primary accent (white) |
+| `--color-lime-soft` | `#ffffff` | Highlights |
+| `--color-lime-deep` | `#8a8a8a` | Muted accent (gray) |
+
+The palette is strictly monochrome. Colour is kept only for meaning: `warn` (amber), `danger` (red), and `info` (blue) in alerts and status badges. The `lime` token names are historical and now map to white and gray.
 
 Typography uses `display-xl`, `display-lg`, and `lede` utility classes. Motion uses one easing curve (`[0.22, 1, 0.36, 1]`) everywhere.
 

@@ -22,11 +22,11 @@ export function InfraLayers() {
     <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
       {/* Isometric stack */}
       <div className="relative mx-auto h-[370px] w-full max-w-[460px] [--s:200px] sm:h-[400px] sm:[--s:240px]" aria-hidden>
-        <div className="glow-layer absolute inset-0 bg-[radial-gradient(50%_45%_at_50%_75%,rgba(52,227,164,0.12),transparent_70%)]" />
+        <div className="glow-layer absolute inset-0 bg-[radial-gradient(50%_45%_at_50%_75%,rgba(245,245,245,0.12),transparent_70%)]" />
         {/* signal spine */}
         <div className="absolute left-1/2 w-px -translate-x-1/2 bg-gradient-to-b from-lime/0 via-lime/40 to-lime/0" style={{ top: `calc(${top(0)}px + var(--s) / 2)`, height: SPACING * 3 }} />
         {!reduce && [0, 1, 2].map((k) => (
-          <motion.span key={k} className="absolute left-1/2 z-30 size-1.5 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_10px_3px_rgba(52,227,164,.6)]"
+          <motion.span key={k} className="absolute left-1/2 z-30 size-1.5 -translate-x-1/2 rounded-full bg-lime shadow-[0_0_10px_3px_rgba(245,245,245,.6)]"
             style={{ top: `calc(${top(0)}px + var(--s) / 2)` }}
             animate={{ y: [SPACING * 3, 0], opacity: [0, 1, 1, 0] }}
             transition={{ duration: 2.6, delay: k * 0.87, repeat: Infinity, ease: "easeInOut" }} />
@@ -37,7 +37,7 @@ export function InfraLayers() {
             <div key={l.key} className="absolute left-1/2 size-[var(--s)]" style={{ top: top(i), zIndex: 20 - i, transform: "translateX(-50%) rotateX(60deg) rotateZ(-45deg)" }}>
               <div className={cn(
                 "grid size-full place-items-center rounded-[28px] border transition-all duration-500",
-                on ? "border-lime/70 bg-[#0f2219]/75 shadow-[0_0_60px_-6px_rgba(52,227,164,0.45)]" : "border-line-strong bg-surface/45 backdrop-blur-[2px]",
+                on ? "border-lime/70 bg-[#141414]/75 shadow-[0_0_60px_-6px_rgba(245,245,245,0.45)]" : "border-line-strong bg-surface/45 backdrop-blur-[2px]",
               )}
                 style={{ backgroundImage: "linear-gradient(to right, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.035) 1px, transparent 1px)", backgroundSize: "24px 24px" }}>
                 <l.icon className={cn("size-10 transition-colors duration-500", on ? "text-lime" : "text-subtle")} style={{ transform: "rotateZ(45deg)" }} />

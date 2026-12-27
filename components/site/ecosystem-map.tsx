@@ -62,11 +62,11 @@ export function EcosystemMap() {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
       <div className="relative mx-auto aspect-square w-full max-w-[560px]" onMouseEnter={() => setHovering(true)} onMouseLeave={() => setHovering(false)}>
-        <div className="glow-layer absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(52,227,164,0.13),transparent)]" aria-hidden />
+        <div className="glow-layer absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(245,245,245,0.13),transparent)]" aria-hidden />
 
         <svg viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible" aria-hidden>
           <defs>
-            <radialGradient id="eco-core"><stop offset="0" stopColor="#34e3a4" stopOpacity=".35" /><stop offset="1" stopColor="#34e3a4" stopOpacity="0" /></radialGradient>
+            <radialGradient id="eco-core"><stop offset="0" stopColor="#f5f5f5" stopOpacity=".35" /><stop offset="1" stopColor="#f5f5f5" stopOpacity="0" /></radialGradient>
           </defs>
           <circle cx="50" cy="50" r="37" fill="none" stroke="var(--color-line)" strokeWidth=".18" />
           <circle cx="50" cy="50" r="46" fill="none" stroke="var(--color-line)" strokeWidth=".12" strokeDasharray=".6 1.8" className="eco-orbit" />
@@ -74,30 +74,30 @@ export function EcosystemMap() {
 
           {ring.map(({ a, b }) => {
             const on = isLit(a.key) || isLit(b.key);
-            return <path key={`${a.key}-${b.key}`} d={arc(a, b)} fill="none" stroke={on ? "#34e3a4" : "var(--color-line-strong)"} strokeOpacity={on ? 0.55 : 0.7} strokeWidth={on ? 0.32 : 0.2} style={{ transition: "all .5s" }} />;
+            return <path key={`${a.key}-${b.key}`} d={arc(a, b)} fill="none" stroke={on ? "#f5f5f5" : "var(--color-line-strong)"} strokeOpacity={on ? 0.55 : 0.7} strokeWidth={on ? 0.32 : 0.2} style={{ transition: "all .5s" }} />;
           })}
           <path d={`M${nodes[0].x} ${nodes[0].y} Q 72 50 ${nodes[2].x} ${nodes[2].y}`} fill="none" stroke="var(--color-line)" strokeWidth=".15" strokeDasharray=".8 1.6" />
           <path d={`M${nodes[3].x} ${nodes[3].y} Q 50 28 ${nodes[1].x} ${nodes[1].y}`} fill="none" stroke="var(--color-line)" strokeWidth=".15" strokeDasharray=".8 1.6" />
 
           {nodes.map((n) => (
-            <path key={`sp-${n.key}`} d={spoke(n)} stroke={isLit(n.key) ? "#34e3a4" : "var(--color-line-strong)"} strokeOpacity={isLit(n.key) ? 0.85 : 0.5}
+            <path key={`sp-${n.key}`} d={spoke(n)} stroke={isLit(n.key) ? "#f5f5f5" : "var(--color-line-strong)"} strokeOpacity={isLit(n.key) ? 0.85 : 0.5}
               strokeWidth={isLit(n.key) ? 0.4 : 0.2} className="flow-line" style={{ transition: "all .5s" }} />
           ))}
 
           {!reduce && nodes.map((n, i) => (
-            <circle key={`sig-${n.key}`} r={isLit(n.key) ? 0.75 : 0.45} fill="#a7f3d0" opacity={isLit(n.key) ? 1 : 0.5}>
+            <circle key={`sig-${n.key}`} r={isLit(n.key) ? 0.75 : 0.45} fill="#ffffff" opacity={isLit(n.key) ? 1 : 0.5}>
               <animateMotion dur={isLit(n.key) ? "1.8s" : "3.6s"} begin={`${i * 0.6}s`} repeatCount="indefinite" path={spoke(n)} />
             </circle>
           ))}
           {!reduce && ring.map(({ a, b }, i) => (
-            <circle key={`rs-${a.key}`} r=".4" fill="#34e3a4" opacity=".6">
+            <circle key={`rs-${a.key}`} r=".4" fill="#f5f5f5" opacity=".6">
               <animateMotion dur="5.5s" begin={`${i * 1.3}s`} repeatCount="indefinite" path={arc(a, b)} />
             </circle>
           ))}
         </svg>
 
         <Link href="/dashboard" aria-label="Open the OBSID dashboard"
-          className="group absolute left-1/2 top-1/2 grid size-[21%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line-strong bg-surface shadow-[0_0_70px_-12px_rgba(52,227,164,0.55)] transition-all duration-500 hover:border-lime/50">
+          className="group absolute left-1/2 top-1/2 grid size-[21%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-line-strong bg-surface shadow-[0_0_70px_-12px_rgba(245,245,245,0.55)] transition-all duration-500 hover:border-lime/50">
           <span className="pulse-soft absolute inset-[-10%] rounded-full border border-lime/15" aria-hidden />
           <LogoMark className="size-[46%] transition-transform duration-500 group-hover:scale-110" />
         </Link>
@@ -116,7 +116,7 @@ export function EcosystemMap() {
                 )}
                 <span className={cn(
                   "relative grid size-[3.4rem] place-items-center rounded-full border backdrop-blur-sm transition-all duration-500 sm:size-[4.25rem]",
-                  on ? "scale-110 border-lime/70 bg-lime/15 text-lime shadow-[0_0_40px_-6px_rgba(52,227,164,0.65)]" : "border-line-strong bg-surface/90 text-muted group-hover:text-fg",
+                  on ? "scale-110 border-lime/70 bg-lime/15 text-lime shadow-[0_0_40px_-6px_rgba(245,245,245,0.65)]" : "border-line-strong bg-surface/90 text-muted group-hover:text-fg",
                   "group-focus-visible:ring-2 group-focus-visible:ring-lime group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-base",
                 )}>
                   <n.icon className="size-5 sm:size-6" aria-hidden />

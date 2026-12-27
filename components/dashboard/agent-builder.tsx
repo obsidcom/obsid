@@ -269,7 +269,7 @@ export function AgentBuilder({ agent }: { agent?: Agent }) {
         <aside className="lg:sticky lg:top-24 lg:self-start" aria-label="Agent preview">
           <p className="mb-2 px-1 text-[0.7rem] uppercase tracking-[0.16em] text-subtle">Preview</p>
           <div className="card relative overflow-hidden p-5">
-            <div className="glow-layer pointer-events-none absolute -right-16 -top-16 size-48 bg-[radial-gradient(closest-side,rgba(52,227,164,0.12),transparent)]" aria-hidden />
+            <div className="glow-layer pointer-events-none absolute -right-16 -top-16 size-48 bg-[radial-gradient(closest-side,rgba(245,245,245,0.12),transparent)]" aria-hidden />
             <div className="relative flex items-start justify-between gap-3">
               <span className="grid size-11 place-items-center rounded-xl border border-lime/30 bg-lime/10 text-lime"><Bot className="size-5" aria-hidden /></span>
               <Badge><StatusDot status={agent?.status ?? "draft"} /> {agent ? agent.status.charAt(0).toUpperCase() + agent.status.slice(1) : "Draft"}</Badge>
@@ -316,7 +316,7 @@ function WorkflowEditor({ steps: list, onChange, onMove }: { steps: string[]; on
           <li key={i} className="relative flex gap-4 pb-3">
             {/* connector */}
             {(i < list.length - 1 || list.length < MAX_STEPS) && <span className="absolute left-[15px] top-8 h-[calc(100%-1.25rem)] w-px bg-gradient-to-b from-lime/50 to-line-strong" aria-hidden />}
-            <span className="relative z-10 mt-1 grid size-8 shrink-0 place-items-center rounded-full border border-lime/40 bg-ink text-xs font-medium text-lime shadow-[0_0_16px_-4px_rgba(52,227,164,0.6)]">{i + 1}</span>
+            <span className="relative z-10 mt-1 grid size-8 shrink-0 place-items-center rounded-full border border-lime/40 bg-ink text-xs font-medium text-lime shadow-[0_0_16px_-4px_rgba(245,245,245,0.6)]">{i + 1}</span>
             <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-line bg-ink/50 p-1.5 pl-3 focus-within:border-lime/40">
               <label htmlFor={`wf-step-${i}`} className="sr-only">Step {i + 1}</label>
               <input id={`wf-step-${i}`} value={s} maxLength={80} onChange={(e) => onChange(list.map((x, k) => (k === i ? e.target.value : x)))}

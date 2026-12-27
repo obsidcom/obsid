@@ -77,7 +77,7 @@ export function AgentConsole() {
               <div className="relative flex items-center justify-center md:w-14" aria-hidden>
                 <div className="h-8 w-px bg-line-strong md:h-px md:w-full" />
                 {!reduce && (
-                  <motion.span className="absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(52,227,164,.6)]"
+                  <motion.span className="absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(245,245,245,.6)]"
                     animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.3, repeat: Infinity }} />
                 )}
               </div>
