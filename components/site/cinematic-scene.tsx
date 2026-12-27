@@ -99,13 +99,17 @@ function helix(c: Ctx2) {
     }
   }
   // emerald light travelling through the helix
+  const at = (strand: number, f: number) => {
+    const x = Math.min(seg, Math.max(0, f * seg)), i = Math.floor(x), k = x - i, a = pts[strand][i], b = pts[strand][Math.min(seg, i + 1)];
+    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+  };
   for (let m = 0; m < 4; m++) {
     const s = (t * 0.00006 + m / 4) % 1;
     const strand = m % 2;
-    const i = Math.floor(s * seg);
-    for (let tr = 8; tr >= 0; tr--) {
-      const p = pts[strand][Math.max(0, i - tr)];
-      dot(ctx, p.x, p.y, tr === 0 ? 2.4 : 1.4, tr === 0 ? 0.95 : 0.1 * (9 - tr) / 9, LIME, tr === 0 ? 18 : 0);
+    const edge = Math.min(1, s * 12, (1 - s) * 12); // fade in/out at the ends instead of popping
+    for (let tr = 14; tr >= 0; tr--) {
+      const p = at(strand, s - tr * 0.0035);
+      dot(ctx, p.x, p.y, tr === 0 ? 2.4 : 1.5 - tr * 0.05, (tr === 0 ? 0.95 : 0.13 * (15 - tr) / 15) * edge, LIME, tr === 0 ? 20 : 0);
     }
   }
   for (let i = 0; i <= seg; i += 6) c.anchors.push(pts[i % 12 === 0 ? 0 : 1][i]);
@@ -223,9 +227,11 @@ function waves(c: Ctx2) {
   }
   // a few lit crests
   for (let i = 0; i < 5; i++) {
-    const r = Math.floor((Math.sin(t * 0.0002 + i * 2.1) * 0.5 + 0.5) * (rows - 3)) + 1;
+    const rf = (Math.sin(t * 0.0002 + i * 2.1) * 0.5 + 0.5) * (rows - 3) + 1;
+    const r = Math.floor(rf), f = rf - r;
     const k = Math.floor((i * 0.19 + 0.12) * cols) % cols;
-    const p = grid[r][k];
+    const a = grid[r][k], b = grid[Math.min(rows - 1, r + 1)][k];
+    const p = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
     dot(ctx, p.x, p.y, 1.8, 0.85, LIME, 12);
     c.anchors.push(p);
   }
@@ -304,19 +310,26 @@ function knn(pts: P3[], k: number, maxD = Infinity) {
 /** Travelling light pulses along a set of projected edges. */
 function pulses(c: Ctx2, key: string, edges: [number, number][], proj: { x: number; y: number }[], every = 260, max = 18) {
   const st = c.state;
-  st[key] ??= { list: [] as { e: number; k: number; v: number }[], last: 0 };
+  st[key] ??= { list: [] as { i: number; j: number; k: number; v: number }[], last: 0 };
   const p = st[key];
   if (c.t - p.last > every && edges.length) {
     p.last = c.t;
-    p.list.push({ e: Math.floor(Math.random() * edges.length), k: 0, v: 0.0008 + Math.random() * 0.0009 });
+    const [i, j] = edges[Math.floor(Math.random() * edges.length)];
+    p.list.push({ i, j, k: 0, v: 0.0008 + Math.random() * 0.0009 });
     if (p.list.length > max) p.list.shift();
   }
-  p.list = p.list.filter((q: { e: number; k: number; v: number }) => (q.k += q.v * c.dt) < 1);
-  for (const q of p.list) {
-    const [i, j] = edges[q.e] ?? [0, 0];
-    const a = proj[i], b = proj[j];
+  p.list = p.list.filter((q: { k: number; v: number }) => (q.k += q.v * c.dt) < 1);
+  for (const q of p.list as { i: number; j: number; k: number }[]) {
+    const a = proj[q.i], b = proj[q.j];
     if (!a || !b) continue;
-    dot(c.ctx, a.x + (b.x - a.x) * q.k, a.y + (b.y - a.y) * q.k, 1.9, 0.95 * Math.sin(Math.PI * q.k), LIME, 13);
+    // ease along the link, with a short trail behind the head
+    const e = q.k * q.k * (3 - 2 * q.k);
+    const env = Math.sin(Math.PI * q.k);
+    for (let tr = 3; tr >= 1; tr--) {
+      const k = Math.max(0, e - tr * 0.05);
+      dot(c.ctx, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, 1.2, 0.16 * env * (4 - tr) / 3, LIME);
+    }
+    dot(c.ctx, a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e, 1.9, 0.95 * env, LIME, 13);
   }
 }
 
@@ -366,10 +379,11 @@ function network(c: Ctx2) {
     }));
   }
   const nodes = state.nodes as { x: number; y: number; z: number; vx: number; vy: number; hub: boolean; ph: number }[];
+  const f = c.dt / 16.67, damp = Math.pow(0.985, f);
   for (const n of nodes) {
-    n.vx += Math.sin(c.t * 0.0003 + n.ph) * 0.002; n.vy += Math.cos(c.t * 0.00035 + n.ph) * 0.002;
-    if (c.hover) { const dx = c.mx - n.x, dy = c.my - n.y, d = Math.hypot(dx, dy); if (d < 220 && d > 1) { n.vx += (dx / d) * 0.01 * n.z; n.vy += (dy / d) * 0.01 * n.z; } }
-    n.vx *= 0.985; n.vy *= 0.985;
+    n.vx += Math.sin(c.t * 0.0003 + n.ph) * 0.002 * f; n.vy += Math.cos(c.t * 0.00035 + n.ph) * 0.002 * f;
+    if (c.hover) { const dx = c.mx - n.x, dy = c.my - n.y, d = Math.hypot(dx, dy); if (d < 220 && d > 1) { const pull = (1 - d / 220) * 0.014 * n.z * f; n.vx += (dx / d) * pull; n.vy += (dy / d) * pull; } }
+    n.vx *= damp; n.vy *= damp;
     n.x += n.vx * n.z * c.dt * 0.06; n.y += n.vy * n.z * c.dt * 0.06;
     if (n.x < -20) n.x = w + 20; else if (n.x > w + 20) n.x = -20;
     if (n.y < -20) n.y = h + 20; else if (n.y > h + 20) n.y = -20;
@@ -378,11 +392,13 @@ function network(c: Ctx2) {
   const edges: [number, number][] = [];
   for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
     const a = nodes[i], b = nodes[j];
-    if (Math.abs(a.z - b.z) > 0.35) continue;
+    const dz = Math.abs(a.z - b.z);
+    if (dz > 0.35) continue;
     const d = Math.hypot(a.x - b.x, a.y - b.y);
     if (d < max) {
       edges.push([i, j]);
-      glowLine(ctx, a.x, a.y, b.x, b.y, (1 - d / max) * (a.hub || b.hub ? 0.38 : 0.18) * ((a.z + b.z) / 2), STRAND, 0.7);
+      const near = 1 - d / max, layer = 1 - dz / 0.35;
+      glowLine(ctx, a.x, a.y, b.x, b.y, near * near * Math.min(1, layer * 2.5) * (a.hub || b.hub ? 0.42 : 0.2) * ((a.z + b.z) / 2), STRAND, 0.7);
     }
   }
   state.edges = edges;
@@ -391,7 +407,7 @@ function network(c: Ctx2) {
   if (c.hover) {
     for (const n of nodes) {
       const d = Math.hypot(c.mx - n.x, c.my - n.y);
-      if (d < 170) glowLine(ctx, c.mx, c.my, n.x, n.y, (1 - d / 170) * 0.55, LIME, 0.9);
+      if (d < 170) { const k = 1 - d / 170; glowLine(ctx, c.mx, c.my, n.x, n.y, k * k * 0.6, LIME, 0.9); }
     }
     dot(ctx, c.mx, c.my, 2.6, 0.9, LIME, 30);
   }
@@ -426,8 +442,9 @@ function brain(c: Ctx2) {
   const ay = Math.sin(t * 0.00018) * 0.55 + c.px * 0.35, ax = -0.18 + c.py * 0.15;
   const proj = (state.pts as P3[]).map((p) => project(rotX(rotY({ x: p.x * R, y: p.y * R, z: p.z * R }, ay), ax), c.cx, c.cy, R * 3.2));
   // expanding energy wave from the centre
-  const wave = ((t * 0.00025) % 1) * R * 1.1;
-  const energy = (p: P3) => { const d = Math.hypot(p.x * R, p.y * R, p.z * R); return Math.max(0, 1 - Math.abs(d - wave) / (R * 0.12)); };
+  const wk = (t * 0.00025) % 1;
+  const wave = wk * R * 1.1, wfade = Math.min(1, wk * 6, (1 - wk) * 4);
+  const energy = (p: P3) => { const d = Math.hypot(p.x * R, p.y * R, p.z * R); return Math.max(0, 1 - Math.abs(d - wave) / (R * 0.12)) * wfade; };
   (state.edges as [number, number][]).forEach(([i, j]) => {
     const a = proj[i], b = proj[j];
     const d = Math.min(1, Math.max(0, ((-a.z - b.z) / 2 / R + 1) / 2));
@@ -522,21 +539,25 @@ function modules(c: Ctx2) {
   const act = [...active];
   for (let i = 0; i < act.length; i++) {
     const a = cp[act[i]], b = cp[act[(i + 1) % act.length]];
-    glowLine(ctx, a.x, a.y, b.x, b.y, 0.3, LIME, 0.8);
+    const env = Math.min(1, within * 4, (1 - within) * 4);
+    const ease = env * env * (3 - 2 * env);
+    glowLine(ctx, a.x, a.y, b.x, b.y, 0.32 * ease, LIME, 0.8);
     const k = (within + i / act.length) % 1;
-    dot(ctx, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, 1.8, 0.9, LIME, 12);
+    dot(ctx, a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, 1.8, 0.9 * ease * Math.sin(Math.PI * k), LIME, 12);
   }
   layout.forEach((_, i) => {
     const on = active.has(i);
     const wasOn = activeSet(phase - 1).has(i);
-    const grow = on ? (wasOn ? 1 : Math.min(1, within * 3)) : wasOn ? Math.max(0.55, 1 - within * 3) : 0.55;
+    const sm = (x: number) => { const v = Math.min(1, Math.max(0, x)); return v * v * (3 - 2 * v); };
+    const grow = on ? (wasOn ? 1 : 0.55 + 0.45 * sm(within * 2.5)) : wasOn ? 1 - 0.45 * sm(within * 2.5) : 0.55;
     const spin = t * 0.0003 * (i % 2 ? 1 : -1) + i;
     const verts = cube.map(([x, y, z]) => {
       const v = rotX(rotY({ x: x * S * 0.5 * grow, y: y * S * 0.5 * grow, z: z * S * 0.5 * grow }, spin), spin * 0.6);
       return project({ x: v.x + centres[i].x, y: v.y + centres[i].y, z: v.z + centres[i].z }, c.cx, c.cy, S * 30);
     });
-    for (const [a, b] of cubeEdges) glowLine(ctx, verts[a].x, verts[a].y, verts[b].x, verts[b].y, on ? 0.6 : 0.14, on ? LIME : STRAND, on ? 1 : 0.6);
-    if (on) dot(ctx, cp[i].x, cp[i].y, 2.2, 0.95, LIME, S * 0.9);
+    const lit = (grow - 0.55) / 0.45; // 0 idle … 1 fully on, eased with the module's growth
+    for (const [a, b] of cubeEdges) glowLine(ctx, verts[a].x, verts[a].y, verts[b].x, verts[b].y, 0.14 + 0.46 * lit, LIME, 0.6 + 0.4 * lit);
+    if (lit > 0.02) dot(ctx, cp[i].x, cp[i].y, 2.2, 0.95 * lit, LIME, S * 0.9);
     c.anchors.push(cp[i]);
   });
 }
@@ -644,20 +665,38 @@ export function CinematicScene({ variant, className, focus = "center", aurora = 
     let latticeModel: ReturnType<typeof makeLattice> | null = null;
     let glyphs: { x: number; y: number; ch: string; life: number; max: number; dx: number; dy: number }[] = [];
     let anchors: { x: number; y: number }[] = [];
+    let dpr = 1, sizeClass = "";
+
+    // Bloom: the frame is copied into a quarter-size buffer, blurred, and added back on top,
+    // so bright lines and lights get a soft, lens-like glow. Skipped on touch devices.
+    const bloomOn = !coarse && !reduced;
+    const bloom = bloomOn ? document.createElement("canvas") : null;
+    const bctx = bloom?.getContext("2d") ?? null;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
+      const pw = w, ph = h;
       w = rect.width; h = rect.height;
       canvas.width = Math.max(1, Math.round(w * dpr));
       canvas.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (bloom) { bloom.width = Math.max(1, Math.round(w / 4)); bloom.height = Math.max(1, Math.round(h / 4)); }
       const small = w < 700;
-      if (variant === "sphere") sphereModel = makeSphere(small ? 110 : 190);
-      if (variant === "lattice") latticeModel = small ? makeLattice(4, 3, 4) : makeLattice(5, 4, 5);
-      glyphs = [];
-      state = {};
-      if (reduced) frame(4000);
+      const cls = `${small}`;
+      if (cls !== sizeClass) {
+        // Only rebuild the scene when the layout class changes. Small resizes (a mobile
+        // address bar sliding away, a scrollbar appearing) keep the same shapes and motion.
+        sizeClass = cls;
+        if (variant === "sphere") sphereModel = makeSphere(small ? 110 : 190);
+        if (variant === "lattice") latticeModel = small ? makeLattice(4, 3, 4) : makeLattice(5, 4, 5);
+        glyphs = [];
+        state = {};
+      } else if (pw && ph && state.nodes) {
+        // pixel-space nodes (network) follow the new size instead of jumping
+        for (const n of state.nodes as { x: number; y: number }[]) { n.x *= w / pw; n.y *= h / ph; }
+      }
+      if (reduced) frame(4000, true);
     };
 
     const center = () => {
@@ -668,7 +707,7 @@ export function CinematicScene({ variant, className, focus = "center", aurora = 
 
     const drawAurora = (t: number, cx: number, cy: number) => {
       const blobs = [
-        { x: cx + Math.sin(t * 0.00011) * w * 0.12, y: cy + Math.cos(t * 0.00009) * h * 0.08, r: Math.max(w, h) * 0.42, a: 0.085 },
+        { x: cx + Math.sin(t * 0.00011) * w * 0.12, y: cy + Math.cos(t * 0.00009) * h * 0.08, r: Math.max(w, h) * (0.42 + 0.02 * Math.sin(t * 0.00017)), a: 0.085 },
         { x: cx - w * 0.18 + Math.cos(t * 0.00013) * w * 0.1, y: cy + h * 0.12, r: Math.max(w, h) * 0.3, a: 0.06 },
         { x: cx + w * 0.2 + Math.sin(t * 0.00008 + 2) * w * 0.08, y: cy - h * 0.14, r: Math.max(w, h) * 0.26, a: 0.05 },
       ];
@@ -684,7 +723,8 @@ export function CinematicScene({ variant, className, focus = "center", aurora = 
 
     const drawGlyphs = (dt: number) => {
       const max = w < 700 ? 9 : 18;
-      if (anchors.length && glyphs.length < max && Math.random() < 0.18) {
+      // spawn rate in time, not per frame, so 60 Hz and 120 Hz screens look the same
+      if (anchors.length && glyphs.length < max && Math.random() < 1 - Math.exp(-dt / 85)) {
         const a = anchors[Math.floor(Math.random() * anchors.length)];
         glyphs.push({ x: a.x + (Math.random() - 0.5) * 34, y: a.y + (Math.random() - 0.5) * 22, ch: GLYPHS[Math.floor(Math.random() * GLYPHS.length)], life: 0, max: 1400 + Math.random() * 1800, dx: (Math.random() - 0.5) * 0.01, dy: -0.006 - Math.random() * 0.01 });
       }
@@ -694,19 +734,29 @@ export function CinematicScene({ variant, className, focus = "center", aurora = 
         g.x += g.dx * dt; g.y += g.dy * dt;
         const k = g.life / g.max;
         if (k >= 1) return false;
-        const a = Math.sin(Math.PI * k) * 0.55 * intensity;
+        const e = Math.sin(Math.PI * k);
+        const a = e * e * 0.55 * intensity;
         ctx.fillStyle = `rgba(${LIME},${a})`;
         ctx.fillText(g.ch, g.x, g.y);
         return true;
       });
     };
 
-    let last = 0;
-    const frame = (t: number) => {
-      const dt = Math.min(64, last ? t - last : 16);
-      last = t;
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
+    // The scene keeps its own clock: it only advances while the canvas is drawn, so motion
+    // resumes exactly where it paused (off-screen, hidden tab) instead of jumping ahead.
+    let last = 0, clock = 0, smoothDt = 16.67;
+    const frame = (now: number, still = false) => {
+      const raw = last ? now - last : 16.67;
+      last = now;
+      // ignore long gaps and low-pass the frame time so uneven frames don't cause stutter
+      smoothDt += (Math.min(50, Math.max(4, raw)) - smoothDt) * 0.2;
+      const dt = still ? 16.67 : smoothDt;
+      clock = still ? now : clock + dt;
+      const t = clock;
+      // pointer easing in time (≈ 250 ms), independent of refresh rate
+      const ease = 1 - Math.exp(-dt / 250);
+      pointer.x += (pointer.tx - pointer.x) * ease;
+      pointer.y += (pointer.ty - pointer.y) * ease;
       ctx.clearRect(0, 0, w, h);
       const { cx, cy } = center();
       if (aurora) drawAurora(t, cx, cy);
@@ -726,11 +776,25 @@ export function CinematicScene({ variant, className, focus = "center", aurora = 
       else if (variant === "modules") modules(c);
       else if (variant === "core") core(c);
       ctx.globalAlpha = 1;
+      if (bloom && bctx) {
+        bctx.clearRect(0, 0, bloom.width, bloom.height);
+        bctx.filter = "blur(3px)";
+        bctx.drawImage(canvas, 0, 0, bloom.width, bloom.height);
+        bctx.filter = "none";
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.55 * intensity;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(bloom, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      }
       if (!reduced) drawGlyphs(dt);
     };
 
     const loop = (t: number) => {
       if (visible && !document.hidden) frame(t);
+      else last = 0; // the next visible frame starts fresh instead of seeing a huge gap
       raf = requestAnimationFrame(loop);
     };
 
