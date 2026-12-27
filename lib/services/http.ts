@@ -1,0 +1,22 @@
+import { NextResponse } from "next/server";
+
+/** Shared response envelope for every API route: { data } on success, { error } on failure. */
+export type ApiErrorCode = "invalid_input" | "not_configured" | "rate_limited" | "upstream_error" | "internal";
+
+export function ok<T>(data: T, init?: ResponseInit) {
+  return NextResponse.json({ data }, init);
+}
+
+export function fail(code: ApiErrorCode, message: string, status: number) {
+  return NextResponse.json({ error: { code, message } }, { status });
+}
+
+export function handleError(error: unknown) {
+  if (error instanceof Error && error.name === "ProviderNotConfiguredError") return fail("not_configured", error.message, 503);
+  if (error instanceof Error && error.name === "UpstreamError") {
+    const e = error as Error & { rateLimited?: boolean };
+    return fail(e.rateLimited ? "rate_limited" : "upstream_error", e.message, e.rateLimited ? 429 : 502);
+  }
+  console.error("[api]", error);
+  return fail("internal", "Something went wrong on the server.", 500);
+}
