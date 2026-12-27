@@ -15,7 +15,7 @@ An AI workspace (assistant, agent studio, workspace, and finance intelligence) w
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active_development-34e3a4)
 
-[Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Roadmap](#-roadmap) · [Contributing](#-contributing)
+[Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
 
 </div>
 
@@ -40,7 +40,6 @@ An AI workspace (assistant, agent studio, workspace, and finance intelligence) w
 - [Scripts](#-scripts)
 - [Deployment](#-deployment)
 - [Testing and quality](#-testing-and-quality)
-- [Roadmap](#-roadmap)
 - [Contributing](#-contributing)
 - [FAQ](#-faq)
 - [License](#-license)
@@ -405,30 +404,9 @@ If chat replies are still labelled "Simulated response" after deploying, the AI 
 
 ---
 
-## ✦ Roadmap
-
-- [x] Cinematic landing with eight worlds
-- [x] Dashboard: assistant, agent studio, workspace, finance, settings
-- [x] Service adapter architecture
-- [x] Live AI (Gemini) with model fallback
-- [x] Live market watchlist (Finnhub)
-- [x] Rate limiting (Upstash)
-- [x] Optional accounts and cloud sync (Supabase)
-- [ ] Streaming AI responses
-- [ ] Data export (JSON) and conversation pinning
-- [ ] Additional AI provider (Claude) selectable per agent
-- [ ] Automated end-to-end tests (Playwright)
-- [ ] Agent tools: web research and calendar integrations
-- [ ] Indonesian interface translation
-- [ ] Price history charts in Markets
-
-Ideas and requests are welcome in [Issues](https://github.com/obsidcom/obsid/issues).
-
----
-
 ## ✦ Contributing
 
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, branch naming, commit style, and the pull request checklist. By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
+Contributions are welcome, and ideas and requests can go in [Issues](https://github.com/obsidcom/obsid/issues). Please read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, branch naming, commit style, and the pull request checklist. By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
