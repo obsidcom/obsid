@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 import { auth } from "@/lib/client/auth";
 import { useStore } from "@/lib/store";
-import { useAiStatus } from "@/lib/use-ai-status";
+import { useAiStatus, useSystemStatus } from "@/lib/use-ai-status";
 import { cn } from "@/lib/utils";
 
 export const dashNav = [
@@ -70,7 +70,10 @@ function UserBlock() {
 }
 
 function AiStatus() {
-  const live = useAiStatus();
+  const { status, error } = useSystemStatus();
+  const live = status ? status.ai.live : null;
+  // the server couldn't be reached yet (e.g. restarting): say so instead of implying demo mode
+  if (error) return <Badge tone="warn" dot>Reconnecting…</Badge>;
   if (live === null) return <Badge>Checking…</Badge>;
   return live ? <Badge tone="lime" dot>AI connected</Badge> : <Badge tone="info">Simulated AI · Demo</Badge>;
 }

@@ -48,9 +48,9 @@ export function OverviewView() {
 
   const services = [
     { icon: Sparkles, name: "AI", status: status ? (status.ai.live ? status.ai.label : "Simulated") : statusError ? "Unavailable" : "Checking…", tone: status?.ai.live ? "lime" : statusError ? "danger" : "info" },
-    { icon: KeyRound, name: "Authentication", status: status ? (status.auth.live ? status.auth.label : "Demo profile") : "Checking…", tone: status?.auth.live ? "lime" : "info" },
-    { icon: Database, name: "Data storage", status: status ? (status.data.live ? status.data.label : "This browser only") : "Checking…", tone: status?.data.live ? "lime" : "info" },
-    { icon: Plug, name: "Integrations", status: status ? (status.integrations.some((i) => i.connected) ? "Connected" : "Not connected") : "Checking…", tone: "neutral" },
+    { icon: KeyRound, name: "Authentication", status: status ? (status.auth.live ? status.auth.label : "Demo profile") : statusError ? "Unavailable" : "Checking…", tone: status?.auth.live ? "lime" : statusError ? "danger" : "info" },
+    { icon: Database, name: "Data storage", status: status ? (status.data.live ? status.data.label : "This browser only") : statusError ? "Unavailable" : "Checking…", tone: status?.data.live ? "lime" : statusError ? "danger" : "info" },
+    { icon: Plug, name: "Integrations", status: status ? (status.integrations.some((i) => i.connected) ? "Connected" : "Not connected") : statusError ? "Unavailable" : "Checking…", tone: statusError ? "danger" : "neutral" },
   ] as const;
 
   return (
