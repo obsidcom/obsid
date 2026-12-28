@@ -1,7 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowUp, Bot, Check, ClipboardList, Copy, History, Lightbulb, MessageSquarePlus, MessagesSquare, Pencil, PenLine,
+  Activity, ArrowUp, Bot, Check, ClipboardList, Copy, FilePlus2, History, Lightbulb, ListPlus, MessageSquarePlus, MessagesSquare, Pencil, PenLine,
   RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, Wallet, type LucideIcon,
 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -13,6 +13,7 @@ import { RichText } from "@/components/ui/rich-text";
 import { useToast } from "@/components/ui/toast";
 import { TypingDots } from "@/components/ui/typing";
 import { aiClient } from "@/lib/client/ai";
+import { addDoc, addTasks, extractActions } from "@/lib/client/ecosystem";
 import { isAbort } from "@/lib/client/http";
 import type { Agent, AgentCategory } from "@/lib/data/agents";
 import { titleFrom, useStore, type ChatMessage, type Conversation } from "@/lib/store";
@@ -49,6 +50,8 @@ export function AssistantView() {
   const [toDelete, setToDelete] = useState<Conversation | null>(null);
   const [draftAgentId, setDraftAgentId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // set synchronously so a fast double Enter can't send the same message twice
+  const busyRef = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const params = useSearchParams();
@@ -58,9 +61,12 @@ export function AssistantView() {
   useEffect(() => {
     if (!ready) return;
     const a = params.get("agent");
-    if (a || params.get("new")) {
+    const prompt = params.get("prompt");
+    if (a || params.get("new") || prompt) {
       update((s) => ({ ...s, activeConversationId: null }));
       setDraftAgentId(a && state.agents.some((x) => x.id === a) ? a : null);
+      // a prompt handed over from Workspace or Finance is placed in the composer, not sent
+      if (prompt) { setInput(prompt.slice(0, 4000)); setTimeout(() => taRef.current?.focus(), 50); }
       router.replace("/dashboard/assistant");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,26 +93,48 @@ export function AssistantView() {
     update((s) => ({ ...s, conversations: s.conversations.map((c) => (c.id === id ? fn(c) : c)) }));
 
   const request = async (convId: string, history: ChatMessage[], a: Agent | null) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setLoading(true);
     setError(null);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      const res = await aiClient.chat(history.slice(-20).map(({ role, content }) => ({ role, content })), spec(a), ctrl.signal);
+      // recent context window; it must start with a user turn
+      const window = history.slice(-24);
+      while (window.length > 1 && window[0].role !== "user") window.shift();
+      const res = await aiClient.chat(window.map(({ role, content }) => ({ role, content })), spec(a), ctrl.signal, state.watchlist);
       const now = new Date().toISOString();
-      patch(convId, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, { id: uid("msg"), role: "assistant", content: res.text, mode: res.mode, agentId: a?.id, createdAt: now }] }));
+      patch(convId, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, { id: uid("msg"), role: "assistant", content: res.text, mode: res.mode, agentId: a?.id, createdAt: now, usedMarketData: res.usedMarketData }] }));
     } catch (e) {
       if (isAbort(e)) toast({ tone: "info", title: "Response stopped" });
       else setError((e as Error).message);
     } finally {
       setLoading(false);
+      busyRef.current = false;
       abortRef.current = null;
     }
   };
 
+  // Move an answer into the Workspace
+  const saveDoc = (m: ChatMessage) => {
+    const title = conversation?.title ?? "Assistant answer";
+    update((s) => addDoc(s, title, m.content, `Saved from ${agent?.name ?? "Assistant"}`).state);
+    log(`Saved an answer to Workspace: ${title}`);
+    toast({ title: "Saved to Workspace", text: "Find it under Workspace → Documents." });
+  };
+  const createTasks = (m: ChatMessage) => {
+    const items = extractActions(m.content);
+    if (!items.length) return toast({ tone: "info", title: "No action items found", text: "Ask for a plan with next steps, then try again." });
+    let added = 0;
+    update((s) => { const r = addTasks(s, items, `From ${agent?.name ?? "Assistant"}`); added = r.added; return r.state; });
+    log(`Created tasks from a conversation`);
+    toast({ title: added ? `${added} task${added === 1 ? "" : "s"} added` : "Tasks already exist", text: added ? "Open Workspace → Tasks to manage them." : "Those items are already open tasks." });
+  };
+
   const send = (text: string) => {
     const content = text.trim();
-    if (!content || loading || !agentUsable) return;
+    if (!content || loading || busyRef.current || !agentUsable) return;
     if (content.length > 12000) return setError("Message is too long (max 12,000 characters).");
     const now = new Date().toISOString();
     const msg: ChatMessage = { id: uid("msg"), role: "user", content, createdAt: now };
@@ -243,7 +271,7 @@ export function AssistantView() {
               </div>
             ) : (
               <ul className="mx-auto max-w-3xl space-y-7">
-                {messages.map((m) => <MessageRow key={m.id} m={m} agents={state.agents} />)}
+                {messages.map((m) => <MessageRow key={m.id} m={m} agents={state.agents} onSaveDoc={saveDoc} onCreateTasks={createTasks} />)}
                 {loading && (
                   <li className="flex gap-3.5">
                     <Avatar agent={agent} />
@@ -315,8 +343,9 @@ function Avatar({ agent }: { agent: Agent | null | undefined }) {
   );
 }
 
-function MessageRow({ m, agents }: { m: ChatMessage; agents: Agent[] }) {
+function MessageRow({ m, agents, onSaveDoc, onCreateTasks }: { m: ChatMessage; agents: Agent[]; onSaveDoc: (m: ChatMessage) => void; onCreateTasks: (m: ChatMessage) => void }) {
   const [copied, setCopied] = useState(false);
+  const actions = m.role === "assistant" ? extractActions(m.content).length : 0;
   const agent = agents.find((a) => a.id === m.agentId);
   if (m.role === "user")
     return (
@@ -334,12 +363,21 @@ function MessageRow({ m, agents }: { m: ChatMessage; agents: Agent[] }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium">{agent?.name ?? "OBSID Assistant"}</span>
           {m.mode === "simulated" && <Badge tone="info">Simulated response</Badge>}
+          {m.usedMarketData && <Badge tone="lime"><Activity className="size-3" aria-hidden /> Finnhub market data</Badge>}
         </div>
         <RichText text={m.content} className="mt-2 text-[0.95rem] leading-relaxed text-fg/90" />
-        <div className="mt-2 flex gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+        <div className="mt-2 flex flex-wrap gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
           <button onClick={copy} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-subtle hover:bg-elevated hover:text-fg" aria-label="Copy response">
             {copied ? <Check className="size-3.5 text-lime" /> : <Copy className="size-3.5" />} {copied ? "Copied" : "Copy"}
           </button>
+          <button onClick={() => onSaveDoc(m)} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-subtle hover:bg-elevated hover:text-fg" aria-label="Save this answer to Workspace documents">
+            <FilePlus2 className="size-3.5" /> Save to Workspace
+          </button>
+          {actions > 0 && (
+            <button onClick={() => onCreateTasks(m)} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-subtle hover:bg-elevated hover:text-fg" aria-label={`Create ${actions} tasks from this answer`}>
+              <ListPlus className="size-3.5" /> Create {actions} task{actions === 1 ? "" : "s"}
+            </button>
+          )}
         </div>
       </div>
     </motion.li>

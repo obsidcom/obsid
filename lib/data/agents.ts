@@ -25,6 +25,10 @@ export interface AgentRun {
   status: "completed" | "failed" | "cancelled";
   startedAt: string;
   finishedAt: string;
+  /** Workspace task this run worked on, if any */
+  taskId?: string;
+  /** true when live Finnhub data was part of the run's context */
+  usedMarketData?: boolean;
 }
 
 /** Capability suggestions offered in the agent builder, per category. */

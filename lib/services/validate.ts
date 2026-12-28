@@ -12,8 +12,15 @@ export function parseTurns(value: unknown): AiTurn[] | null {
     if (!content.trim() || content.length > MAX_CHARS) return null;
     turns.push({ role, content });
   }
-  if (turns[0].role !== "user" || turns[turns.length - 1].role !== "user") return null;
-  return turns;
+  // A context window cut from a long conversation can start with an assistant reply: drop those
+  while (turns.length && turns[0].role !== "user") turns.shift();
+  if (!turns.length || turns[turns.length - 1].role !== "user") return null;
+  // Keep the most recent turns within a total budget so long chats stay fast and within limits
+  let total = 0, start = turns.length;
+  while (start > 0 && total + turns[start - 1].content.length <= 40000) total += turns[--start].content.length;
+  const window = turns.slice(start);
+  while (window.length > 1 && window[0].role !== "user") window.shift();
+  return window.length ? window : null;
 }
 
 export function parseText(value: unknown, max = MAX_CHARS): string | null {

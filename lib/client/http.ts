@@ -3,7 +3,7 @@
  * (HTTP error, network loss, timeout) into an ApiError with a user-readable message.
  * Aborts requested by the caller are re-thrown as-is (error.name === "AbortError").
  */
-export type ClientErrorCode = "invalid_input" | "not_configured" | "rate_limited" | "upstream_error" | "internal" | "network" | "timeout";
+export type ClientErrorCode = "invalid_input" | "not_configured" | "rate_limited" | "conflict" | "upstream_error" | "internal" | "network" | "timeout";
 
 export class ApiError extends Error {
   constructor(public code: ClientErrorCode, message: string, public status?: number) {

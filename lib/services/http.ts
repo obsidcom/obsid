@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 /** Shared response envelope for every API route: { data } on success, { error } on failure. */
-export type ApiErrorCode = "invalid_input" | "not_configured" | "rate_limited" | "upstream_error" | "internal";
+export type ApiErrorCode = "invalid_input" | "not_configured" | "rate_limited" | "conflict" | "upstream_error" | "internal";
 
 export function ok<T>(data: T, init?: ResponseInit) {
   return NextResponse.json({ data }, init);

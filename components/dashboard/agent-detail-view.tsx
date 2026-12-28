@@ -1,8 +1,8 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Bot, Check, ChevronDown, Copy, History, MessagesSquare, Pause, Pencil, Play, RotateCcw, Settings2, Square, Trash2 } from "lucide-react";
+import { Activity, ArrowLeft, Bot, Check, CheckCircle2, ChevronDown, Copy, FilePlus2, History, ListPlus, ListTodo, MessagesSquare, Pause, Pencil, Play, RotateCcw, Settings2, Square, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { WorkflowPreview } from "@/components/dashboard/agent-builder";
 import { CinematicScene } from "@/components/site/cinematic-scene";
@@ -16,7 +16,8 @@ import { StatusDot } from "@/components/ui/status-dot";
 import { Tabs } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { aiClient } from "@/lib/client/ai";
-import { isAbort } from "@/lib/client/http";
+import { addDoc, addTasks, extractActions } from "@/lib/client/ecosystem";
+import { ApiError, isAbort } from "@/lib/client/http";
 import { workflowTemplates, type AgentRun } from "@/lib/data/agents";
 import { useStore } from "@/lib/store";
 import { useAiStatus } from "@/lib/use-ai-status";
@@ -50,10 +51,24 @@ export function AgentDetailView({ id }: { id: string }) {
   const [clearing, setClearing] = useState(false);
   const [filter, setFilter] = useState<RunFilter>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [taskId, setTaskId] = useState<string>("");
   const abortRef = useRef<AbortController | null>(null);
-  const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // set synchronously so a double click can't start the same run twice
+  const busyRef = useRef(false);
+  const params = useSearchParams();
 
-  useEffect(() => () => { abortRef.current?.abort(); if (tickRef.current) clearInterval(tickRef.current); }, []);
+  useEffect(() => () => abortRef.current?.abort(), []);
+
+  // ?task=<id> arrives from Workspace; ?run=<id> opens that run in History
+  useEffect(() => {
+    if (!ready) return;
+    const t = params.get("task"), r = params.get("run");
+    const task = t ? state.tasks.find((x) => x.id === t) : undefined;
+    if (task) { setTaskId(task.id); setInput(task.title); setTab("run"); }
+    if (r && state.runs.some((x) => x.id === r)) { setTab("history"); setExpanded(r); }
+    if (t || r) router.replace(`/dashboard/agents/${id}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, params]);
 
   const agent = state.agents.find((a) => a.id === id);
   const runs = state.runs.filter((r) => r.agentId === id);
@@ -68,6 +83,9 @@ export function AgentDetailView({ id }: { id: string }) {
 
   const workflow = agent.workflow?.length ? agent.workflow : workflowTemplates[agent.category];
   const lastRun = runs.find((r) => r.id === lastRunId);
+  const openTasks = state.tasks.filter((t) => !t.done);
+  const taskTitle = (tid?: string) => state.tasks.find((t) => t.id === tid)?.title;
+  const projectName = (pid?: string) => state.projects.find((p) => p.id === pid)?.name;
   const filtered = runs.filter((r) => filter === "all" || r.status === filter);
 
   const saveRun = (run: Omit<AgentRun, "id" | "agentId" | "finishedAt">) => {
@@ -79,30 +97,40 @@ export function AgentDetailView({ id }: { id: string }) {
 
   const run = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (agent.status !== "active" || running) return;
+    if (agent.status !== "active" || running || busyRef.current) return;
     const task = input.trim();
     if (task.length < 3) return setInputErr("Describe the task for this run.");
+    busyRef.current = true;
     setRunning(true);
     setLastRunId(null);
-    setProgress(0);
-    tickRef.current = setInterval(() => setProgress((p) => Math.min(p + 1, workflow.length - 1)), 380);
+    // The model works through the workflow in a single request, so no per-step progress is shown
+    setProgress(-1);
     const startedAt = new Date().toISOString();
     const ctrl = new AbortController();
     abortRef.current = ctrl;
+    const linked = taskId || undefined;
+    const prj = projectName(state.tasks.find((t) => t.id === linked)?.projectId);
+    const prompt = linked && prj ? `${task}\n\n(Workspace task from the project "${prj}".)` : task;
     try {
-      const res = await aiClient.runAgent({ name: agent.name, category: agent.category, instructions: agent.instructions, capabilities: agent.capabilities, workflow }, task, ctrl.signal);
+      const res = await aiClient.runAgent({ name: agent.name, category: agent.category, instructions: agent.instructions, capabilities: agent.capabilities, workflow }, prompt, ctrl.signal, state.watchlist);
       setProgress(workflow.length);
-      saveRun({ input: task, output: res.text, mode: res.mode, status: "completed", startedAt });
-      log(`${agent.name} ${res.mode === "live" ? "completed a run" : "completed a simulated run"}`);
+      saveRun({ input: task, output: res.text, mode: res.mode, status: "completed", startedAt, taskId: linked, usedMarketData: res.usedMarketData });
+      log(`${agent.name} ${res.mode === "live" ? "completed a run" : "completed a simulated run"}${linked ? ` for “${taskTitle(linked)}”` : ""}`);
       toast({ title: res.mode === "live" ? "Run completed" : "Simulated run recorded", tone: res.mode === "live" ? "success" : "info" });
       setInput("");
+      setTaskId(""); // the next run starts unlinked; this run keeps its task link
+
     } catch (err) {
       const cancelled = isAbort(err);
-      setProgress(-1);
-      saveRun({ input: task, output: cancelled ? "Run cancelled before completion." : (err as Error).message, mode: live ? "live" : "simulated", status: cancelled ? "cancelled" : "failed", startedAt });
-      toast({ tone: cancelled ? "info" : "error", title: cancelled ? "Run cancelled" : "Run failed", text: cancelled ? undefined : (err as Error).message });
+      if (err instanceof ApiError && err.code === "conflict") {
+        // the same task is already running; nothing new was executed
+        toast({ tone: "info", title: "Already running", text: err.message });
+      } else {
+        saveRun({ input: task, output: cancelled ? "Run cancelled before completion." : (err as Error).message, mode: live ? "live" : "simulated", status: cancelled ? "cancelled" : "failed", startedAt, taskId: linked });
+        toast({ tone: cancelled ? "info" : "error", title: cancelled ? "Run cancelled" : "Run failed", text: cancelled ? undefined : `${(err as Error).message} You can run it again from History.` });
+      }
     } finally {
-      if (tickRef.current) clearInterval(tickRef.current);
+      busyRef.current = false;
       setRunning(false);
       abortRef.current = null;
     }
@@ -125,6 +153,36 @@ export function AgentDetailView({ id }: { id: string }) {
     update((s) => ({ ...s, runs: s.runs.filter((r) => r.agentId !== id) }));
     setClearing(false);
     toast({ tone: "info", title: "Execution history cleared" });
+  };
+
+  const saveDoc = (r: AgentRun) => {
+    update((s) => addDoc(s, `${agent.name}: ${r.input}`, r.output, `Saved from ${agent.name} run`).state);
+    log(`Saved a ${agent.name} result to Workspace`);
+    toast({ title: "Saved to Workspace", text: "Find it under Workspace → Documents." });
+  };
+  const createTasks = (r: AgentRun) => {
+    const items = extractActions(r.output);
+    if (!items.length) return toast({ tone: "info", title: "No next steps found in this result" });
+    const pid = state.tasks.find((t) => t.id === r.taskId)?.projectId;
+    let added = 0;
+    update((s) => { const x = addTasks(s, items, `From ${agent.name}`, pid); added = x.added; return x.state; });
+    toast({ title: added ? `${added} task${added === 1 ? "" : "s"} added` : "Tasks already exist", text: added ? "Open Workspace → Tasks to manage them." : undefined });
+  };
+  const completeTask = (tid: string) => {
+    update((s) => ({ ...s, tasks: s.tasks.map((t) => (t.id === tid ? { ...t, done: true } : t)) }));
+    log(`Task completed with ${agent.name}: ${taskTitle(tid)}`);
+    toast({ title: "Task marked as done" });
+  };
+  const resultActions = (r: AgentRun) => {
+    const n = extractActions(r.output).length;
+    const linkedOpen = r.taskId && state.tasks.some((t) => t.id === r.taskId && !t.done);
+    return (
+      <>
+        <Button size="sm" variant="ghost" onClick={() => saveDoc(r)}><FilePlus2 className="size-3.5" /> Save to Workspace</Button>
+        {n > 0 && <Button size="sm" variant="ghost" onClick={() => createTasks(r)}><ListPlus className="size-3.5" /> Create {n} task{n === 1 ? "" : "s"}</Button>}
+        {linkedOpen && <Button size="sm" variant="ghost" onClick={() => completeTask(r.taskId!)}><CheckCircle2 className="size-3.5" /> Mark task done</Button>}
+      </>
+    );
   };
 
   const copy = async (text: string) => {
@@ -185,6 +243,17 @@ export function AgentDetailView({ id }: { id: string }) {
                   </div>
                 )}
                 <form onSubmit={run} noValidate className="mt-4 space-y-3">
+                  {openTasks.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <ListTodo className="size-4 shrink-0 text-lime" aria-hidden />
+                      <label htmlFor="run-task" className="sr-only">Work on a Workspace task</label>
+                      <select id="run-task" className="input h-9 !py-0 text-sm" value={taskId} disabled={running || agent.status !== "active"}
+                        onChange={(e) => { const t = state.tasks.find((x) => x.id === e.target.value); setTaskId(e.target.value); if (t) setInput(t.title); setInputErr(""); }}>
+                        <option value="">Work on a Workspace task (optional)</option>
+                        {openTasks.map((t) => <option key={t.id} value={t.id}>{t.title}{projectName(t.projectId) ? ` · ${projectName(t.projectId)}` : ""}</option>)}
+                      </select>
+                    </div>
+                  )}
                   <label htmlFor="run-input" className="sr-only">Task input</label>
                   <textarea id="run-input" rows={5} className="input" aria-invalid={!!inputErr} placeholder={`What should ${agent.name} work on?`} value={input}
                     disabled={agent.status !== "active" || running} onChange={(e) => { setInput(e.target.value); setInputErr(""); }} />
@@ -199,7 +268,7 @@ export function AgentDetailView({ id }: { id: string }) {
                   <div className="flex items-center justify-end gap-2 pt-1">
                     {running ? (
                       <>
-                        <span className="mr-auto text-sm text-muted" aria-live="polite">{live === false ? "Running simulation…" : "Running…"}</span>
+                        <span className="mr-auto text-sm text-muted" aria-live="polite">{live === false ? "Running simulation…" : `${agent.name} is working on it…`}</span>
                         <Button variant="secondary" onClick={() => abortRef.current?.abort()}><Square className="size-3.5" /> Cancel</Button>
                       </>
                     ) : (
@@ -212,9 +281,10 @@ export function AgentDetailView({ id }: { id: string }) {
               <section aria-labelledby="wf-h" className="card p-6">
                 <div className="flex items-center justify-between">
                   <h2 id="wf-h" className="font-medium">Workflow</h2>
-                  {running ? <Badge tone="lime" dot>In progress</Badge> : progress >= workflow.length ? <Badge tone="lime"><Check className="size-3" /> Done</Badge> : <Badge>Idle</Badge>}
+                  {running ? <Badge tone="lime" dot>Working</Badge> : progress >= workflow.length ? <Badge tone="lime"><Check className="size-3" /> Completed</Badge> : <Badge>Idle</Badge>}
                 </div>
-                <WorkflowPreview steps={workflow} activeIndex={running ? progress : -1} doneUpTo={running ? progress - 1 : progress >= workflow.length ? workflow.length : -1} />
+                <WorkflowPreview steps={workflow} activeIndex={-1} doneUpTo={!running && progress >= workflow.length ? workflow.length : -1} />
+                {running && <p className="mt-4 text-xs text-subtle">The agent follows these steps in a single pass and returns one result.</p>}
                 {!agent.workflow?.length && <p className="mt-4 text-xs text-subtle">Using the {agent.category} template. <Link href={`/dashboard/agents/${agent.id}/edit`} className="text-lime">Customise</Link></p>}
               </section>
 
@@ -225,9 +295,12 @@ export function AgentDetailView({ id }: { id: string }) {
                       <h2 className="mr-auto font-medium">Latest result</h2>
                       <Badge tone={runTone[lastRun.status]}>{lastRun.status}</Badge>
                       <Badge tone={lastRun.mode === "live" ? "lime" : "info"}>{lastRun.mode === "live" ? "Live" : "Simulated"}</Badge>
+                      {lastRun.usedMarketData && <Badge tone="lime"><Activity className="size-3" aria-hidden /> Finnhub data</Badge>}
                       <Button size="sm" variant="ghost" onClick={() => copy(lastRun.output)}><Copy className="size-3.5" /> Copy</Button>
                     </div>
+                    {lastRun.taskId && taskTitle(lastRun.taskId) && <p className="mt-2 text-xs text-subtle">Task: {taskTitle(lastRun.taskId)}</p>}
                     <RichText text={lastRun.output} className="mt-4 text-[0.94rem] leading-relaxed text-fg/90" />
+                    {lastRun.status === "completed" && <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">{resultActions(lastRun)}</div>}
                   </motion.section>
                 )}
               </AnimatePresence>
@@ -261,6 +334,7 @@ export function AgentDetailView({ id }: { id: string }) {
                                 <span className={cn("capitalize", r.status === "completed" ? "text-lime" : r.status === "failed" ? "text-danger" : "text-muted")}>{r.status}</span>
                                 <span>·</span><span>{r.mode === "live" ? "Live" : "Simulated"}</span>
                                 <span>·</span><span>{timeAgo(r.finishedAt)}</span>
+                                {r.taskId && taskTitle(r.taskId) && <><span>·</span><span className="truncate">Task: {taskTitle(r.taskId)}</span></>}
                               </p>
                             </div>
                             <ChevronDown className={cn("size-4 shrink-0 text-subtle transition-transform", open && "rotate-180")} aria-hidden />
@@ -273,7 +347,8 @@ export function AgentDetailView({ id }: { id: string }) {
                                   <div><p className="text-[0.7rem] uppercase tracking-[0.14em] text-subtle">Output</p><RichText text={r.output} className="mt-1.5 leading-relaxed" /></div>
                                   <div className="flex flex-wrap gap-2">
                                     <Button size="sm" variant="ghost" onClick={() => copy(r.output)}><Copy className="size-3.5" /> Copy output</Button>
-                                    <Button size="sm" variant="ghost" disabled={agent.status !== "active"} onClick={() => { setInput(r.input); setTab("run"); }}><RotateCcw className="size-3.5" /> Run again</Button>
+                                    <Button size="sm" variant="ghost" disabled={agent.status !== "active"} onClick={() => { setInput(r.input); setTaskId(r.taskId && state.tasks.some((t) => t.id === r.taskId && !t.done) ? r.taskId : ""); setTab("run"); }}><RotateCcw className="size-3.5" /> Run again</Button>
+                                    {r.status === "completed" && resultActions(r)}
                                   </div>
                                 </div>
                               </motion.div>

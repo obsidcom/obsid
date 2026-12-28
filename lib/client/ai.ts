@@ -9,13 +9,17 @@ import { apiRequest } from "./http";
 export type { AgentSpec, AiMode, AiResult, AiTurn } from "@/lib/services/ai/types";
 
 export const aiClient = {
-  chat: (messages: AiTurn[], agent?: AgentSpec, signal?: AbortSignal) =>
-    apiRequest<AiResult>("/api/chat", { body: { messages, agent }, signal, timeoutMs: 65000 }),
-  runAgent: (agent: AgentSpec, task: string, signal?: AbortSignal) =>
-    apiRequest<AiResult>("/api/agents/run", { body: { agent, task }, signal, timeoutMs: 60000 }),
+  /** watchlist lets the server attach Finnhub quotes when the message mentions those symbols */
+  chat: (messages: AiTurn[], agent?: AgentSpec, signal?: AbortSignal, watchlist?: string[]) =>
+    apiRequest<AiReply>("/api/chat", { body: { messages, agent, watchlist }, signal, timeoutMs: 65000 }),
+  runAgent: (agent: AgentSpec, task: string, signal?: AbortSignal, watchlist?: string[]) =>
+    apiRequest<AiReply>("/api/agents/run", { body: { agent, task, watchlist }, signal, timeoutMs: 65000 }),
   summarize: (text: string, signal?: AbortSignal) =>
     apiRequest<AiResult>("/api/summarize", { body: { text }, signal, timeoutMs: 65000 }),
 };
+
+/** A reply plus whether live Finnhub data was included in its context. */
+export type AiReply = AiResult & { usedMarketData?: boolean };
 
 export interface ServiceStatus { provider: string; label: string; live: boolean }
 export interface SystemStatus {

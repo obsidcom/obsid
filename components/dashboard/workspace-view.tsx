@@ -1,5 +1,6 @@
 "use client";
-import { CheckCircle2, Circle, FileText, FolderKanban, ListTodo, LoaderCircle, Plus, Search, Sparkles, Trash2, Workflow as WorkflowIcon } from "lucide-react";
+import { Bot, CheckCircle2, Circle, FileText, FolderKanban, ListTodo, LoaderCircle, MessagesSquare, Plus, Search, Sparkles, Trash2, Workflow as WorkflowIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { PageTitle } from "@/components/dashboard/shell";
@@ -8,10 +9,12 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
+import { RichText } from "@/components/ui/rich-text";
 import { Switch } from "@/components/ui/switch";
 import { Tabs } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { aiClient } from "@/lib/client/ai";
+import { taskPrompt } from "@/lib/client/ecosystem";
 import { useStore, type Doc, type Task } from "@/lib/store";
 import { cn, timeAgo, uid } from "@/lib/utils";
 
@@ -56,6 +59,9 @@ function TasksPanel({ projectFilter, setProjectFilter }: { projectFilter: string
   const [err, setErr] = useState("");
   const [show, setShow] = useState<"open" | "done" | "all">("open");
   const [q, setQ] = useState("");
+  const [workOn, setWorkOn] = useState<Task | null>(null);
+  const activeAgents = state.agents.filter((a) => a.status === "active");
+  const latestRun = (taskId: string) => state.runs.find((r) => r.taskId === taskId && r.status === "completed");
 
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -125,13 +131,22 @@ function TasksPanel({ projectFilter, setProjectFilter }: { projectFilter: string
                   ) : (
                     <button onClick={() => setEditing({ id: t.id, title: t.title })} title="Edit title" className={cn("block max-w-full truncate text-left text-sm hover:text-lime", t.done && "text-subtle line-through")}>{t.title}</button>
                   )}
-                  {projectName(t.projectId) && <p className="text-xs text-subtle">{projectName(t.projectId)}</p>}
+                  {(projectName(t.projectId) || t.source || latestRun(t.id)) && (
+                    <p className="flex flex-wrap items-center gap-x-2 text-xs text-subtle">
+                      {projectName(t.projectId) && <span>{projectName(t.projectId)}</span>}
+                      {t.source && <span>{t.source}</span>}
+                      {(() => { const r = latestRun(t.id); const a = r && state.agents.find((x) => x.id === r.agentId); return r && a ? <Link href={`/dashboard/agents/${a.id}?run=${r.id}`} className="text-lime hover:text-lime-soft">Result from {a.name}</Link> : null; })()}
+                    </p>
+                  )}
                 </div>
                 <label className="sr-only" htmlFor={`pr-${t.id}`}>Priority for {t.title}</label>
                 <select id={`pr-${t.id}`} value={t.priority} onChange={(e) => changePriority(t.id, e.target.value as Task["priority"])}
                   className={cn("rounded-full border bg-transparent px-2 py-0.5 text-xs outline-none", t.priority === "high" ? "border-danger/30 text-danger" : "border-line text-subtle")}>
                   <option value="high">High</option><option value="normal">Normal</option><option value="low">Low</option>
                 </select>
+                {!t.done && (
+                  <button onClick={() => setWorkOn(t)} aria-label={`Work on "${t.title}" with AI`} title="Work on this with AI" className="rounded-lg p-1.5 text-subtle hover:bg-elevated hover:text-lime"><Sparkles className="size-4" /></button>
+                )}
                 <button onClick={() => remove(t)} aria-label={`Delete "${t.title}"`} className="rounded-lg p-1.5 text-subtle hover:bg-elevated hover:text-danger"><Trash2 className="size-4" /></button>
               </li>
             ))}
@@ -158,6 +173,33 @@ function TasksPanel({ projectFilter, setProjectFilter }: { projectFilter: string
         </div>
         <Button type="submit" className="w-full"><Plus className="size-4" /> Add task</Button>
       </form>
+
+      <Modal open={!!workOn} onClose={() => setWorkOn(null)} title="Work on this task" description={workOn?.title}>
+        {workOn && (
+          <div className="space-y-2">
+            <Link href={`/dashboard/assistant?prompt=${encodeURIComponent(taskPrompt(workOn, projectName(workOn.projectId)))}`}
+              className="card card-hover flex items-center gap-3 p-4">
+              <MessagesSquare className="size-5 shrink-0 text-lime" aria-hidden />
+              <span><span className="block text-sm font-medium">Ask the Assistant</span><span className="block text-xs text-subtle">Opens a new conversation with this task filled in.</span></span>
+            </Link>
+            <p className="px-1 pt-3 text-[0.7rem] uppercase tracking-[0.14em] text-subtle">Run with an agent</p>
+            {activeAgents.length === 0 ? (
+              <p className="px-1 text-sm text-muted">No active agents. <Link href="/dashboard/agents" className="text-lime">Activate one in Agent Studio</Link>.</p>
+            ) : (
+              <ul className="space-y-1.5">
+                {activeAgents.map((a) => (
+                  <li key={a.id}>
+                    <Link href={`/dashboard/agents/${a.id}?task=${workOn.id}`} className="flex items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 text-sm transition-colors hover:border-lime/40">
+                      <Bot className="size-4 shrink-0 text-lime" aria-hidden />
+                      <span className="flex-1">{a.name}</span><span className="text-xs text-subtle">{a.category}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
@@ -368,7 +410,7 @@ function DocumentsPanel({ startNew, onStarted }: { startNew: boolean; onStarted:
                 <button onClick={() => select(d)} aria-current={d.id === selected ? "true" : undefined}
                   className={cn("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition-colors", d.id === selected ? "bg-elevated" : "hover:bg-elevated/60")}>
                   <FileText className="mt-0.5 size-4 shrink-0 text-lime" aria-hidden />
-                  <span className="min-w-0"><span className="block truncate text-sm">{d.title}</span><span className="text-xs text-subtle">{timeAgo(d.updatedAt)}</span></span>
+                  <span className="min-w-0"><span className="block truncate text-sm">{d.title}</span><span className="block truncate text-xs text-subtle">{d.source ? `${d.source} · ` : ""}{timeAgo(d.updatedAt)}</span></span>
                 </button>
               </li>
             ))}
@@ -382,6 +424,7 @@ function DocumentsPanel({ startNew, onStarted }: { startNew: boolean; onStarted:
           <input id="doc-title" value={draft.title} onChange={(e) => { setDraft({ ...draft, title: e.target.value }); setErr(""); }} aria-invalid={!!err}
             className="w-full bg-transparent font-display text-2xl font-semibold outline-none" />
           {err && <p className="mt-1 text-xs text-danger" role="alert">{err}</p>}
+          {current.source && <p className="mt-1 text-xs text-subtle">{current.source}</p>}
           <label htmlFor="doc-body" className="sr-only">Content</label>
           <textarea id="doc-body" rows={12} value={draft.content} onChange={(e) => setDraft({ ...draft, content: e.target.value })} placeholder="Start writing…" className="input mt-4 leading-relaxed" />
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -399,7 +442,7 @@ function DocumentsPanel({ startNew, onStarted }: { startNew: boolean; onStarted:
                 <p className="text-sm font-medium">Summary</p>
                 <Badge tone={current.summary.mode === "live" ? "lime" : "info"} className="ml-auto">{current.summary.mode === "live" ? "AI-generated" : "Simulated · extractive"}</Badge>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted">{current.summary.text}</p>
+              <RichText text={current.summary.text} className="mt-3 text-sm leading-relaxed text-muted" />
             </div>
           )}
         </div>

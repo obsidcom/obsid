@@ -25,13 +25,19 @@ export interface AgentSpec {
   workflow?: string[];
 }
 
+/** Data from other OBSID modules that a request may use (built on the server). */
+export interface AiContext {
+  /** Finnhub quotes block, with source and times */
+  market?: string | null;
+}
+
 export interface AiProvider {
   readonly id: string;
   readonly label: string;
   /** true only when responses come from a real AI model */
   readonly live: boolean;
-  chat(input: { messages: AiTurn[]; agent?: AgentSpec }): Promise<AiResult>;
-  runAgent(input: { agent: AgentSpec; task: string }): Promise<AiResult>;
+  chat(input: { messages: AiTurn[]; agent?: AgentSpec; context?: AiContext }): Promise<AiResult>;
+  runAgent(input: { agent: AgentSpec; task: string; context?: AiContext }): Promise<AiResult>;
   summarize(input: { text: string }): Promise<AiResult>;
 }
 

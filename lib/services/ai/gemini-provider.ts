@@ -1,5 +1,5 @@
 import "server-only";
-import { agentRunPrompt, chatSystem, SUMMARY_SYSTEM, UpstreamError } from "./prompts";
+import { agentRunPrompt, chatSystem, summarySystem, UpstreamError } from "./prompts";
 import { ProviderNotConfiguredError, type AiProvider, type AiResult, type AiTurn } from "./types";
 
 /**
@@ -54,7 +54,7 @@ export const geminiProvider: AiProvider = {
   id: ID,
   label: `Google Gemini (${model()})`,
   live: true,
-  chat: ({ messages, agent }) => generate(chatSystem(agent), messages),
-  runAgent: ({ agent, task }) => { const p = agentRunPrompt(agent, task); return generate(p.system, p.messages); },
-  summarize: ({ text }) => generate(SUMMARY_SYSTEM, [{ role: "user", content: text }]),
+  chat: ({ messages, agent, context }) => generate(chatSystem(agent, context), messages),
+  runAgent: ({ agent, task, context }) => { const p = agentRunPrompt(agent, task, context); return generate(p.system, p.messages); },
+  summarize: ({ text }) => generate(summarySystem(), [{ role: "user", content: text }]),
 };

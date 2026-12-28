@@ -273,19 +273,25 @@ Shared system prompts live in `lib/services/ai/prompts.ts`, so every model follo
 ## ✦ API reference
 
 Every route returns `{ "data": … }` on success or `{ "error": { "code", "message" } }` on failure.
-Error codes are `invalid_input` (400), `rate_limited` (429, with a `Retry-After` header), `not_configured` (503), `upstream_error` (502/504), and `internal` (500).
+Error codes are `invalid_input` (400), `conflict` (409, the same agent task is already running), `rate_limited` (429, with a `Retry-After` header), `not_configured` (503), `upstream_error` (502/504), and `internal` (500).
 
 | Method | Route | Body / query | Returns |
 |---|---|---|---|
-| `POST` | `/api/chat` | `{ messages: {role, content}[], agent? }` | `{ mode, provider, text }` |
-| `POST` | `/api/agents/run` | `{ agent: {name, category, instructions, capabilities, workflow}, task }` | `{ mode, provider, text }` |
+| `POST` | `/api/chat` | `{ messages: {role, content}[], agent?, watchlist? }` | `{ mode, provider, text, usedMarketData }` |
+| `POST` | `/api/agents/run` | `{ agent: {name, category, instructions, capabilities, workflow}, task, watchlist? }` | `{ mode, provider, text, usedMarketData }` |
 | `POST` | `/api/summarize` | `{ text }` (40 to 20,000 characters) | `{ mode, provider, text }` |
-| `GET` | `/api/market/quotes` | `?symbols=SPY,AAPL` (1 to 12) | `{ quotes: Quote[], missing: string[] }` |
+| `GET` | `/api/market/quotes` | `?symbols=SPY,AAPL` (1 to 12) | `{ quotes: Quote[], missing: string[] }`. Each quote has `time` (last trade), `fetchedAt`, and `source` (`live` or `cache`) |
+| `GET` | `/api/market/status` | none | `{ exchange, isOpen, session, holiday, fetchedAt }` |
+| `GET` | `/api/market/metrics` | `?symbol=AAPL` | 52-week high/low with dates, 13/26/52-week returns, company name, `fetchedAt`, `source` |
 | `GET` | `/api/market/search` | `?q=tesla` | `{ symbol, description, type }[]` |
 | `GET` | `/api/ai/status` | none | Active AI provider |
 | `GET` | `/api/system/status` | none | Status of AI, auth, data, market, rate limit, and integrations |
 
 `mode` is always `"live"` (a real model answered) or `"simulated"` (a template answered). The UI labels simulated output.
+
+**Connected context.** When a chat message or agent task mentions a ticker (`$AAPL`, or a symbol from the user's watchlist, or "my watchlist"), the server adds the matching Finnhub quotes, with their source and last-trade time, to the model's context. Quotes come from the same shared cache as Finance → Markets, so no extra Finnhub calls are made within a minute. `usedMarketData` tells the UI when this happened.
+
+**Data plan note.** Historical price candles are a paid Finnhub feature, so OBSID shows the free-plan context instead: the 52-week range and period returns from basic financials.
 
 <details>
 <summary>Example</summary>

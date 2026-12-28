@@ -5,6 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+- Connected ecosystem: save Assistant answers and agent results to Workspace documents, turn their "Next steps" into tasks, send any task to the Assistant or an agent, and see each task's agent result from the task list
+- Agents can work on a Workspace task, link the run to it, and mark it done from the result
+- The Assistant and agents use live Finnhub quotes when a message mentions a ticker, labelled "Finnhub market data"
+- Finance → Markets: US market open/closed status, live vs cached labels with fetch time, per-symbol details (52-week range with dates, 13/26/52-week returns), and "Ask the Assistant" for any symbol
+- Finance insights link to a conversation about the current allocation
+- New routes: `/api/market/status`, `/api/market/metrics`
+- Security headers on every response, and `no-store` on API responses
+
+### Changed
+- Stronger system prompts: answer first, Markdown structure, today's date, conversation context, Next steps only for plans, and no assumptions about the user
+- Agent runs show honest status: the workflow is shown as the plan; no simulated step-by-step progress
+- Markdown in AI output now renders properly: bold, italic, inline code, headings, code blocks, and multi-line list items
+
+### Fixed
+- Long conversations failed with "conversation could not be read" when the context window started with an assistant reply
+- Double Enter or double click could send a message or start an agent run twice; duplicate concurrent runs are also rejected on the server (409)
+- Document summaries showed raw Markdown symbols
+- Market data calls for the same symbol are shared between Finance, the Assistant, and agents instead of being fetched separately
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
