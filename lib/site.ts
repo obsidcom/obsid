@@ -18,10 +18,12 @@ export const mainNav = [
   { href: "/docs", label: "Documentation" },
 ] as const;
 
-/** Social profiles are placeholders until official accounts exist. href=null => not live yet. */
-export const socials = [
-  { key: "x", label: "X", href: null as string | null },
-  { key: "discord", label: "Discord", href: null as string | null },
-  { key: "telegram", label: "Telegram", href: null as string | null },
-  { key: "github", label: "GitHub", href: null as string | null },
+/** Official channels. href=null => not live yet (shown as "Soon"). */
+export const socials: { key: string; label: string; handle?: string; href: string | null }[] = [
+  { key: "x", label: "X", handle: "@obsidrun", href: "https://x.com/obsidrun" },
+  { key: "github", label: "GitHub", handle: "obsidcom/obsid", href: "https://github.com/obsidcom/obsid" },
+  { key: "discord", label: "Discord", href: null },
+  { key: "telegram", label: "Telegram", href: null },
 ];
+/** Live channels only, for compact placements like the navbar */
+export const liveSocials = socials.filter((s) => s.href);

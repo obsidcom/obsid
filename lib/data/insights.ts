@@ -63,7 +63,7 @@ export const insights: Insight[] = [
       "Where the platform is today, what is still a preview, and how developers and early users can shape what comes next.",
     readMinutes: 3,
     body: [
-      "OBSID is at an early stage. The website and dashboard you can use today are a working preview: the interface is real, AI features run on a clearly labelled simulated provider until real models are connected, and everything else that relies on backend services is clearly labelled as a demo.",
+      "OBSID is at an early stage. The website and dashboard you can use today are a working preview: the interface is real, AI features run on a live model with a clearly labelled simulated fallback, and anything that relies on a service that isn't connected is clearly labelled as a demo.",
       "That honesty is deliberate. We would rather show a smaller set of things that genuinely work than a large set of screens that only pretend to.",
       "The next stage focuses on accounts, persistent storage, and a developer integration layer. The documentation section describes the architecture already in place for each of these, so contributors can see exactly where new services plug in.",
     ],

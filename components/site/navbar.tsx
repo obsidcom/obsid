@@ -5,8 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/site/logo";
+import { SocialIcon } from "@/components/site/social-icon";
 import { ButtonLink } from "@/components/ui/button";
-import { mainNav, site } from "@/lib/site";
+import { mainNav, site, liveSocials } from "@/lib/site";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -73,7 +74,7 @@ export function Navbar() {
                     onMouseEnter={() => setHovered(item.href)}
                     onFocus={() => setHovered(item.href)}
                     aria-current={active ? "page" : undefined}
-                    className={cn("relative z-10 block rounded-full px-3.5 py-2 text-[0.875rem] transition-colors duration-200", active ? "text-fg" : "text-muted hover:text-fg")}
+                    className={cn("relative z-10 block whitespace-nowrap rounded-full px-3 py-2 text-[0.875rem] transition-colors duration-200 2xl:px-3.5", active ? "text-fg" : "text-muted hover:text-fg")}
                   >
                     {item.label}
                   </Link>
@@ -89,6 +90,13 @@ export function Navbar() {
           </ul>
 
           <div className="hidden items-center gap-1.5 xl:flex">
+            {liveSocials.map((s) => (
+              <a key={s.key} href={s.href!} target="_blank" rel="noopener noreferrer" aria-label={`OBSID on ${s.label}`} title={`${s.label} · ${s.handle}`}
+                className="grid size-8 place-items-center rounded-full text-muted transition-colors hover:bg-elevated/70 hover:text-fg">
+                <SocialIcon name={s.key} className="size-[15px]" />
+              </a>
+            ))}
+            <span className="mx-1 h-4 w-px bg-line" aria-hidden />
             {signedIn ? (
               <ButtonLink href="/dashboard" size="sm">Dashboard <ArrowRight className="size-3.5" /></ButtonLink>
             ) : (
@@ -151,6 +159,13 @@ export function Navbar() {
                 })}
               </ul>
               <motion.div variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease } } }} className="mt-auto pt-10">
+                <div className="mb-5 flex gap-2">
+                  {liveSocials.map((s) => (
+                    <a key={s.key} href={s.href!} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-2 text-sm text-muted transition-colors hover:border-lime/40 hover:text-fg">
+                      <SocialIcon name={s.key} className="size-4" /> {s.handle}
+                    </a>
+                  ))}
+                </div>
                 <p className="mb-4 text-sm text-subtle">{site.tagline}</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <ButtonLink href="/dashboard" variant="secondary" size="lg">Open Dashboard</ButtonLink>

@@ -6,7 +6,7 @@ export const docSections: DocSection[] = [
     title: "Overview",
     body: [
       { type: "p", content: "OBSID is built with Next.js (App Router), React, TypeScript, Tailwind CSS, Framer Motion, and Lucide icons. The public site lives under app/(site), the dashboard under app/dashboard, and server routes under app/api." },
-      { type: "p", content: "In this phase no external AI service is connected. AI features run on a simulated provider. Its template-based responses are always labelled “Simulated” and are never presented as real AI execution." },
+      { type: "p", content: "AI features run on the provider selected with OBSID_AI_PROVIDER (currently Google Gemini). Without a configured provider, a simulated provider answers instead; its template-based responses are always labelled “Simulated” and are never presented as real AI execution." },
     ],
   },
   {
@@ -14,7 +14,7 @@ export const docSections: DocSection[] = [
     title: "Getting started",
     body: [
       { type: "code", content: "npm install\nnpm run dev        # http://localhost:3000\nnpm run build && npm start" },
-      { type: "p", content: "No environment variables are required. .env.example lists the server-side settings that later phases will use." },
+      { type: "p", content: "No environment variables are required: without them the app runs in a labelled demo mode. .env.example lists every setting: the AI provider and key, Finnhub, Upstash, and Supabase." },
     ],
   },
   {
@@ -38,7 +38,7 @@ export const docSections: DocSection[] = [
     body: [
       { type: "p", content: "Each service has an interface and a demo implementation. The UI only depends on the interfaces, so real services can be connected without rebuilding the frontend." },
       { type: "list", content: [
-        "AI: AiProvider (lib/services/ai/types.ts) with chat, runAgent, summarize. In use: simulated provider. To connect a model, add lib/services/ai/<name>-provider.ts, register it in lib/services/ai/index.ts, and set OBSID_AI_PROVIDER=<name> on the server. Read its key from process.env inside the provider only.",
+        "AI: AiProvider (lib/services/ai/types.ts) with chat, runAgent, summarize. Implementations: simulated and Gemini. To connect another model, add lib/services/ai/<name>-provider.ts, register it in lib/services/ai/index.ts, and set OBSID_AI_PROVIDER=<name> on the server. Read its key from process.env inside the provider only.",
         "Authentication: AuthAdapter (lib/client/auth.ts) with signIn, signUp, signOut. In use: demo adapter (local profile, password discarded). To connect, implement AuthService (lib/services/auth.ts) behind app/api/auth/* with HTTP-only session cookies, then point the client adapter at those routes.",
         "Data: DataAdapter (lib/client/storage.ts) with load, save, clear. In use: localStorage. To connect, implement Repository<T> (lib/services/db.ts) in route handlers and swap in an API-backed adapter.",
         "Status: GET /api/system/status reports which implementation backs each service. The dashboard uses it to show Live or Demo labels.",
@@ -97,7 +97,7 @@ export const docSections: DocSection[] = [
       { type: "list", content: [
         "Working: all pages, navigation, search, filters, FAQ, modals, toasts; dashboard navigation; assistant conversations (create, rename, search, delete, per-agent chat); agent builder with visual workflow editor; agents (create, edit, select, pause, simulate runs, execution timeline); workspace tasks (create, edit, prioritise, complete, delete), projects, workflows, documents; finance with labelled sample data; settings.",
         "Simulated: AI Assistant replies, agent runs, document summaries.",
-        "Demo: authentication (local profile), data storage (this browser), community links, external integrations.",
+        "Demo: authentication (local profile), data storage (this browser), external integrations. Discord and Telegram channels are not live yet; X and GitHub are.",
       ] },
     ],
   },

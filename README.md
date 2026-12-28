@@ -13,9 +13,10 @@ An AI workspace (assistant, agent studio, workspace, and finance intelligence) w
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)
-![Status](https://img.shields.io/badge/status-active_development-34e3a4)
+![Status](https://img.shields.io/badge/status-active_development-f5f5f5)
+[![X](https://img.shields.io/badge/@obsidrun-000000?logo=x&logoColor=white)](https://x.com/obsidrun)
 
-[Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
+[X @obsidrun](https://x.com/obsidrun) · [Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
 
 </div>
 

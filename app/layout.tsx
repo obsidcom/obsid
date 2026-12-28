@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     description: site.description,
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: `${site.name} — ${site.tagline}`, description: site.description },
+  twitter: { card: "summary_large_image", site: "@obsidrun", creator: "@obsidrun", title: `${site.name} — ${site.tagline}`, description: site.description },
   robots: { index: true, follow: true },
 };
 

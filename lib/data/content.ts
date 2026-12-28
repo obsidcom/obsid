@@ -21,11 +21,11 @@ export const faqs = [
   },
   {
     q: "How can I join the ecosystem?",
-    a: "You can create a demo profile and explore the dashboard today. Official community channels are being prepared; the links on this site will go live once they open.",
+    a: "Explore the dashboard today, follow @obsidrun on X for updates, and see the code on GitHub at obsidcom/obsid. More community channels will follow.",
   },
   {
     q: "Is the platform currently available?",
-    a: "Partly. The site and dashboard are usable now as a preview. AI features currently run on a simulated provider: helpful templates, always labelled “Simulated”, never presented as real AI. Real AI models, accounts, and a database will be connected in a later phase. Data is stored only in your browser for now.",
+    a: "Yes, as a preview. The Assistant, agents, and document summaries run on a live AI model, and Finance shows live market quotes from Finnhub. If a service isn't connected, OBSID falls back to a simulated mode that is always labelled “Simulated”. Your workspace is saved in your browser, with optional account sync.",
   },
 ];
 

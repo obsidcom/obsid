@@ -28,10 +28,15 @@ export function Footer() {
           <p className="mt-5 font-display text-lg text-fg">{site.tagline}</p>
           <p className="mt-1 text-sm text-muted">{site.secondary}</p>
           <div className="mt-6 flex gap-2">
-            {socials.map((s) => (
+            {socials.map((s) => s.href ? (
+              <a key={s.key} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`OBSID on ${s.label}`}
+                className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-lime/50 hover:text-fg">
+                <SocialIcon name={s.key} />
+              </a>
+            ) : (
               <button
                 key={s.key}
-                onClick={() => toast({ tone: "info", title: `${s.label} is coming soon`, text: "Official OBSID channels are not live yet." })}
+                onClick={() => toast({ tone: "info", title: `${s.label} is coming soon`, text: "This channel is not live yet." })}
                 aria-label={`${s.label} (coming soon)`}
                 className="grid size-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-lime/50 hover:text-fg"
               >

@@ -41,7 +41,7 @@ export default function AboutPage() {
           <p className="eyebrow">Where we are</p>
           <h2 className="mt-4 max-w-2xl text-3xl font-semibold md:text-4xl">An early, working preview.</h2>
           <p className="mt-5 max-w-2xl leading-relaxed text-muted">
-            The website and dashboard are functional today. The AI Assistant, agent runs, and summaries currently use a simulated provider: template responses that are always labelled as simulated. Real AI, accounts, and a database will be connected in a later phase through the service adapters already in place. Data lives only in your browser for now.
+            The website and dashboard are functional today. The Assistant, agent runs, and document summaries run on a live AI model, and Finance shows live market quotes with their source and the time of the last trade. If a service isn&apos;t connected, OBSID falls back to a simulated mode that is always clearly labelled. Your workspace is saved in your browser, with optional account sync.
           </p>
         </div>
       </Section>

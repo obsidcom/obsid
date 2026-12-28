@@ -2,7 +2,7 @@
  * AI provider contract.
  *
  * Every AI feature (assistant chat, agent runs, document summaries) goes through this
- * interface on the server. Today the only implementation is the simulated provider.
+ * interface on the server. Implementations: the simulated provider and Gemini.
  * A real model provider is added later by implementing AiProvider and registering it
  * in ./index.ts. No route handler or UI component needs to change.
  */
