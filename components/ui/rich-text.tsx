@@ -1,11 +1,14 @@
 import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 
+/** A list item and any items nested (indented) under it */
+type Item = { text: string; sub: string[] };
+
 type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string; level: number }
-  | { kind: "ul"; items: string[] }
-  | { kind: "ol"; items: string[] }
+  | { kind: "ul"; items: Item[] }
+  | { kind: "ol"; items: Item[] }
   | { kind: "code"; text: string };
 
 const bullet = /^\s*[•\-*]\s+/;
@@ -50,11 +53,20 @@ function parse(text: string): Block[] {
         if (bullet.test(l) || numbered.test(l)) {
           flush();
           const isNum = numbered.test(l);
-          const items: string[] = [];
+          const items: Item[] = [];
+          const indentOf = (x: string) => (x.match(/^\s*/)?.[0] ?? "").replace(/\t/g, "    ").length;
+          const base = indentOf(l);
           while (i < lines.length && (bullet.test(lines[i]) || numbered.test(lines[i]) || /^\s{2,}\S/.test(lines[i]))) {
             const li = lines[i];
-            if (bullet.test(li) || numbered.test(li)) items.push(li.replace(isNum && numbered.test(li) ? numbered : bullet.test(li) ? bullet : numbered, ""));
-            else items[items.length - 1] += ` ${li.trim()}`; // continuation line of the previous item
+            const marker = bullet.test(li) ? bullet : numbered.test(li) ? numbered : null;
+            const text = marker ? li.replace(marker, "") : li.trim();
+            const last = items[items.length - 1];
+            if (marker && (indentOf(li) <= base || !last)) items.push({ text, sub: [] }); // a top-level item
+            else if (marker) last.sub.push(text);                                         // nested under the previous item
+            else if (last) {                                                              // continuation line
+              if (last.sub.length) last.sub[last.sub.length - 1] += ` ${text}`;
+              else last.text += ` ${text}`;
+            }
             i++;
           }
           blocks.push({ kind: isNum ? "ol" : "ul", items });
@@ -86,6 +98,18 @@ function inline(text: string) {
   return out.map((n, i) => <Fragment key={i}>{n}</Fragment>);
 }
 
+/** Items nested under a list item, shown as a quieter indented list. */
+function SubList({ items }: { items: string[] }) {
+  if (!items.length) return null;
+  return (
+    <ul className="mt-1.5 space-y-1">
+      {items.map((t, k) => (
+        <li key={k} className="flex gap-2.5 text-muted"><span className="mt-[0.7em] h-px w-2.5 shrink-0 bg-line-strong" aria-hidden /><span className="min-w-0">{inline(t)}</span></li>
+      ))}
+    </ul>
+  );
+}
+
 export function RichText({ text, className }: { text: string; className?: string }) {
   return (
     <div className={cn("space-y-3 break-words", className)}>
@@ -95,8 +119,8 @@ export function RichText({ text, className }: { text: string; className?: string
             ? <p key={i} className="pt-1 font-display text-[1.05em] font-medium tracking-tight text-fg">{inline(b.text)}</p>
             : <p key={i} className="pt-1 text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted">{inline(b.text)}</p>;
         if (b.kind === "code") return <pre key={i} className="overflow-x-auto rounded-xl border border-line bg-ink px-4 py-3 font-mono text-[0.8rem] leading-relaxed text-fg/90">{b.text}</pre>;
-        if (b.kind === "ul") return <ul key={i} className="space-y-1.5">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.6em] size-1 shrink-0 rounded-full bg-lime" aria-hidden /><span className="min-w-0">{inline(it)}</span></li>)}</ul>;
-        if (b.kind === "ol") return <ol key={i} className="space-y-1.5">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.1em] grid size-5 shrink-0 place-items-center rounded-full border border-line-strong text-[0.65rem] text-muted">{k + 1}</span><span className="min-w-0">{inline(it)}</span></li>)}</ol>;
+        if (b.kind === "ul") return <ul key={i} className="space-y-1.5">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.6em] size-1 shrink-0 rounded-full bg-lime" aria-hidden /><span className="min-w-0">{inline(it.text)}<SubList items={it.sub} /></span></li>)}</ul>;
+        if (b.kind === "ol") return <ol key={i} className="space-y-2">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.1em] grid size-5 shrink-0 place-items-center rounded-full border border-line-strong text-[0.65rem] text-muted">{k + 1}</span><span className="min-w-0">{inline(it.text)}<SubList items={it.sub} /></span></li>)}</ol>;
         return <p key={i}>{inline(b.text)}</p>;
       })}
     </div>
