@@ -16,7 +16,7 @@ An AI workspace (assistant, agent studio, workspace, and finance intelligence) w
 ![Status](https://img.shields.io/badge/status-active_development-f5f5f5)
 [![X](https://img.shields.io/badge/@obsidrun-000000?logo=x&logoColor=white)](https://x.com/obsidrun)
 
-[X @obsidrun](https://x.com/obsidrun) · [Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
+[**obsid.run**](https://obsid.run) · [X @obsidrun](https://x.com/obsidrun) · [Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
 
 </div>
 
