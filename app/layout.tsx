@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: `${site.name} — ${site.tagline}`,
     description: site.description,
-    url: "/",
+    // no fixed og:url: it made every shared link (including ?v=2) resolve to the homepage's cached card
   },
   twitter: { card: "summary_large_image", site: "@obsidrun", creator: "@obsidrun", title: `${site.name} — ${site.tagline}`, description: site.description },
   robots: { index: true, follow: true },
