@@ -20,6 +20,8 @@ const BRIEF_AGENT: AgentSpec = {
     "'### Markets' (one line per watchlist symbol in the form '**SYMBOL** price (day change %)', using the numbers exactly as given in the market data and no dates, ranges, or sources on those lines; then one neutral sentence on the overall picture; no predictions, no advice),",
     "'### Agent work' (what recent agent runs did, one line each).",
     "Start directly with the first section, without an introduction.",
+    "Mention a task's priority only when the task line says '(high priority)'; never assign or guess priorities.",
+    "Do not write dates, times, or timestamps anywhere in the brief.",
     "If a section has no data, say so in one short line. Never invent tasks, prices, news, or numbers. Keep the whole brief under 180 words.",
   ].join(" "),
   capabilities: ["Summarise", "Prioritise", "Explain market moves"],
