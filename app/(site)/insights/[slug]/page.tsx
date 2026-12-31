@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const item = insights.find((i) => i.slug === slug);
   if (!item) return {};
-  return { title: item.title, description: item.excerpt, openGraph: { type: "article", title: item.title, description: item.excerpt } };
+  return { title: item.title, description: item.excerpt, openGraph: { type: "article", title: item.title, description: item.excerpt, images: [{ url: "/og/home.jpg", width: 1200, height: 630, alt: item.title }] } };
 }
 
 export default async function InsightPage({ params }: { params: Promise<{ slug: string }> }) {

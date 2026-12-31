@@ -8,11 +8,12 @@ import { ButtonLink } from "@/components/ui/button";
 
 const shareTitle = "OBSID AI Agents — Answers, written live.";
 const shareText = "Run an agent on a real request and watch the answer arrive, word by word.";
+const shareImage = { url: "/og/agents.jpg", width: 1200, height: 630, alt: shareTitle, type: "image/jpeg" };
 export const metadata: Metadata = {
   title: "AI Agents",
   description: "Intelligent agents designed to assist, interact, automate, and operate across connected digital environments.",
-  openGraph: { type: "website", siteName: "OBSID", title: shareTitle, description: shareText },
-  twitter: { card: "summary_large_image", site: "@obsidrun", creator: "@obsidrun", title: shareTitle, description: shareText },
+  openGraph: { type: "website", siteName: "OBSID", title: shareTitle, description: shareText, images: [shareImage] },
+  twitter: { card: "summary_large_image", site: "@obsidrun", creator: "@obsidrun", title: shareTitle, description: shareText, images: [shareImage] },
 };
 
 export default function AgentsPage() {
