@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Changed
+- No sample or illustrative data anywhere: the Finance sample portfolio, starter workspace items, and scripted agent flows are removed; earlier sample holdings are cleared on load
+- /agents runs the selected agent live on an editable request, streamed
+- /finance shows a live Finnhub market snapshot with market status and fetch time
+- Infrastructure, Docs, Terms, and the footer describe the providers actually in use (Gemini, Finnhub, Upstash, Supabase) and their labelled fallbacks
+- Settings: password change uses Supabase Auth for signed-in users; non-functional notification and connected-app settings are removed
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

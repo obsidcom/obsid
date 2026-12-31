@@ -2,7 +2,6 @@ import { getAiProvider } from "@/lib/services/ai";
 import { authService } from "@/lib/services/auth";
 import { dataService } from "@/lib/services/db";
 import { ok } from "@/lib/services/http";
-import { integrations } from "@/lib/services/integrations";
 import { marketService } from "@/lib/services/market";
 import { rateLimitService } from "@/lib/services/ratelimit";
 
@@ -17,6 +16,5 @@ export function GET() {
     data: { provider: dataService.id, label: dataService.label, live: dataService.live },
     market: marketService(),
     rateLimit: rateLimitService(),
-    integrations: integrations.map((i) => ({ key: i.key, name: i.name, connected: false })),
   });
 }

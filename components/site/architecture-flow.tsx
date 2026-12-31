@@ -1,4 +1,4 @@
-import { AppWindow, Database, KeyRound, Layers, Plug, Server, Sparkles, type LucideIcon } from "lucide-react";
+import { AppWindow, Database, Gauge, KeyRound, Layers, LineChart, Plug, Server, Sparkles, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Stage { icon: LucideIcon; name: string; text: string; path: string }
@@ -11,10 +11,12 @@ const server: Stage[] = [
   { icon: Server, name: "API routes", text: "Validate input and return a consistent response shape.", path: "app/api/" },
   { icon: Layers, name: "Service layer", text: "Chooses the provider for each service.", path: "lib/services/" },
 ];
-const providers: { icon: LucideIcon; name: string; now: string; next: string }[] = [
-  { icon: Sparkles, name: "AI", now: "Simulated provider", next: "Model provider" },
-  { icon: KeyRound, name: "Authentication", now: "Demo profile", next: "Auth provider" },
-  { icon: Database, name: "Data", now: "Browser storage", next: "Database" },
+const providers: { icon: LucideIcon; name: string; now: string; fallback: string }[] = [
+  { icon: Sparkles, name: "AI", now: "Google Gemini, streamed", fallback: "Labelled simulated replies" },
+  { icon: LineChart, name: "Market data", now: "Finnhub quotes", fallback: "Unavailable notice" },
+  { icon: Gauge, name: "Rate limits", now: "Upstash Redis", fallback: "In-memory limiter" },
+  { icon: KeyRound, name: "Accounts", now: "Supabase Auth (optional)", fallback: "Guest workspace" },
+  { icon: Database, name: "Data", now: "Supabase sync", fallback: "Browser storage" },
 ];
 
 function StageCard({ s }: { s: Stage }) {
@@ -72,7 +74,7 @@ export function ArchitectureFlow() {
           <div>
             <div className="card p-4">
               <p className="text-[0.7rem] uppercase tracking-[0.2em] text-subtle">Providers</p>
-              <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+              <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {providers.map((p) => (
                   <li key={p.name} className="rounded-xl border border-line bg-ink/50 p-3">
                     <p className="flex items-center gap-2 text-sm font-medium"><p.icon className="size-4 text-lime" aria-hidden />{p.name}</p>
@@ -81,8 +83,8 @@ export function ArchitectureFlow() {
                       <span className="rounded-full border border-lime/30 bg-lime/10 px-2 py-0.5 text-lime">In use</span>
                     </p>
                     <p className="mt-1.5 flex items-center justify-between gap-2 text-xs">
-                      <span className="text-subtle">{p.next}</span>
-                      <span className="rounded-full border border-line px-2 py-0.5 text-subtle">Ready to connect</span>
+                      <span className="text-subtle">{p.fallback}</span>
+                      <span className="rounded-full border border-line px-2 py-0.5 text-subtle">Fallback</span>
                     </p>
                   </li>
                 ))}
@@ -92,7 +94,7 @@ export function ArchitectureFlow() {
         </div>
       </div>
       <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted">
-        Each service is behind an interface. Connecting a real AI model, authentication provider, or database means adding one implementation in the service layer and switching it on in the server environment. The interface and client adapters stay the same.
+        Each service is behind an interface, and the server chooses the provider from its environment. If a provider is not configured or is unreachable, OBSID switches to the fallback and labels it, so nothing simulated is ever presented as live.
       </p>
     </div>
   );

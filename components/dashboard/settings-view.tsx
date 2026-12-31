@@ -1,17 +1,16 @@
 "use client";
-import { Bell, KeyRound, Palette, Plug, RotateCcw, Server, SlidersHorizontal, User } from "lucide-react";
+import { KeyRound, Palette, RotateCcw, Server, SlidersHorizontal, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageTitle } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DemoNotice } from "@/components/ui/demo-notice";
 import { Field } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
-import { integrations } from "@/lib/services/integrations";
+import { auth } from "@/lib/client/auth";
 import { useStore, type Prefs } from "@/lib/store";
 import { useSystemStatus } from "@/lib/use-ai-status";
 import { cn, isEmail } from "@/lib/utils";
@@ -20,9 +19,7 @@ const sections = [
   { id: "profile", label: "Profile", icon: User },
   { id: "preferences", label: "Preferences", icon: SlidersHorizontal },
   { id: "appearance", label: "Appearance", icon: Palette },
-  { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Security", icon: KeyRound },
-  { id: "apps", label: "Connected apps", icon: Plug },
   { id: "system", label: "System", icon: Server },
 ] as const;
 type SectionId = (typeof sections)[number]["id"];
@@ -49,9 +46,7 @@ export function SettingsView() {
           {section === "profile" && <ProfileSection />}
           {section === "preferences" && <PreferencesSection />}
           {section === "appearance" && <AppearanceSection />}
-          {section === "notifications" && <NotificationsSection />}
           {section === "security" && <SecuritySection />}
-          {section === "apps" && <AppsSection />}
           {section === "system" && <SystemSection />}
         </div>
       </div>
@@ -95,9 +90,9 @@ function ProfileSection() {
 
   if (ready && !state.user)
     return (
-      <Panel title="Profile" text="You're browsing as a guest.">
-        <p className="text-sm text-muted">Create a demo profile to personalise your dashboard.</p>
-        <div className="mt-4 flex gap-2"><Link href="/sign-up" className="text-sm font-medium text-lime">Create profile →</Link></div>
+      <Panel title="Profile" text="You're using OBSID as a guest. Your workspace is saved in this browser.">
+        <p className="text-sm text-muted">Sign in to keep your workspace in sync across devices.</p>
+        <div className="mt-4 flex gap-2"><Link href="/sign-in" className="text-sm font-medium text-lime">Sign in →</Link></div>
       </Panel>
     );
 
@@ -114,7 +109,7 @@ function ProfileSection() {
   };
 
   return (
-    <Panel title="Profile" text="Stored only in this browser.">
+    <Panel title="Profile" text={auth.live ? "Synced to your account with your workspace." : "Saved in this browser."}>
       <form onSubmit={save} noValidate className="max-w-md space-y-4">
         <Field label="Name" htmlFor="p-name" error={errs.name}><input id="p-name" className="input" value={name} aria-invalid={!!errs.name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></Field>
         <Field label="Email" htmlFor="p-email" error={errs.email}><input id="p-email" type="email" className="input" value={email} aria-invalid={!!errs.email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></Field>
@@ -138,19 +133,14 @@ function PreferencesSection() {
             <option value="overview">Overview</option><option value="assistant">Assistant</option><option value="agents">Agents</option><option value="workspace">Workspace</option>
           </select>
         </Row>
-        <Row title="Language" text="Interface translation is planned; English is used today.">
-          <select aria-label="Language" className="input w-40" value={prefs.language} onChange={(e) => { set("language", e.target.value as Prefs["language"]); toast({ tone: "info", title: "Language saved", text: "Translations aren't available yet." }); }}>
-            <option value="en">English</option><option value="id">Bahasa Indonesia</option>
-          </select>
-        </Row>
       </Panel>
-      <Panel title="Demo data" text="Remove everything OBSID has stored in this browser.">
-        <Button variant="danger" onClick={() => setConfirm(true)}>Reset demo data</Button>
+      <Panel title="Workspace data" text="Remove everything OBSID has stored in this browser: conversations, agents you built, runs, tasks, documents, finance entries, and your watchlist.">
+        <Button variant="danger" onClick={() => setConfirm(true)}>Reset workspace</Button>
       </Panel>
-      <Modal open={confirm} onClose={() => setConfirm(false)} title="Reset all demo data?" description="Your profile, agents, runs, conversation, tasks, documents, and finance entries will be removed from this browser.">
+      <Modal open={confirm} onClose={() => setConfirm(false)} title="Reset your workspace?" description="Everything OBSID has stored in this browser will be removed. This can't be undone.">
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button>
-          <Button variant="danger" onClick={() => { reset(); setConfirm(false); toast({ tone: "info", title: "Demo data reset" }); router.push("/dashboard"); }}>Reset everything</Button>
+          <Button variant="danger" onClick={() => { reset(); setConfirm(false); toast({ tone: "info", title: "Workspace reset" }); router.push("/dashboard"); }}>Reset everything</Button>
         </div>
       </Modal>
     </div>
@@ -171,85 +161,49 @@ function AppearanceSection() {
   );
 }
 
-function NotificationsSection() {
-  const { prefs, set } = usePrefs();
-  const items: { key: keyof Prefs["notifications"]; title: string; text: string }[] = [
-    { key: "product", title: "Product updates", text: "New features and improvements." },
-    { key: "agents", title: "Agent activity", text: "When a run completes or fails." },
-    { key: "insights", title: "New insights", text: "When new perspectives are published." },
-    { key: "security", title: "Security alerts", text: "Sign-ins and account changes." },
-  ];
-  return (
-    <Panel title="Notifications" text="Choose what you'd like to hear about.">
-      <DemoNotice className="mb-4">Preferences are saved, but no emails or push notifications are sent during the preview.</DemoNotice>
-      {items.map((i) => (
-        <Row key={i.key} title={i.title} text={i.text}>
-          <Switch checked={prefs.notifications[i.key]} onChange={(v) => set("notifications", { ...prefs.notifications, [i.key]: v })} label={i.title} />
-        </Row>
-      ))}
-    </Panel>
-  );
-}
-
+/** Real password change through Supabase Auth, shown only to signed-in account users. */
 function SecuritySection() {
+  const { state, ready } = useStore();
   const toast = useToast();
-  const [v, setV] = useState({ current: "", next: "", confirm: "" });
+  const [v, setV] = useState({ next: "", confirm: "" });
   const [errs, setErrs] = useState<Partial<typeof v>>({});
-  const submit = (e: React.FormEvent) => {
+  const [busy, setBusy] = useState(false);
+  const signedIn = ready && auth.live && !!state.user;
+
+  if (!signedIn)
+    return (
+      <Panel title="Security" text="Password and sign-in settings belong to an account.">
+        <p className="text-sm text-muted">You're using OBSID without an account, so there's no password to manage. Your workspace stays in this browser.</p>
+        {auth.live && <div className="mt-4"><Link href="/sign-in" className="text-sm font-medium text-lime">Sign in →</Link></div>}
+      </Panel>
+    );
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const er: Partial<typeof v> = {};
-    if (!v.current) er.current = "Enter your current password.";
     if (v.next.length < 8 || !/[0-9]/.test(v.next)) er.next = "At least 8 characters, including a number.";
-    else if (v.next === v.current) er.next = "Choose a password different from the current one.";
     if (v.confirm !== v.next) er.confirm = "Passwords do not match.";
     setErrs(er);
     if (Object.keys(er).length) return;
-    setV({ current: "", next: "", confirm: "" });
-    toast({ tone: "info", title: "Form is valid", text: "No password was changed, because authentication isn't connected yet." });
+    setBusy(true);
+    try {
+      await auth.updatePassword(v.next);
+      setV({ next: "", confirm: "" });
+      toast({ title: "Password updated" });
+    } catch (err) {
+      toast({ tone: "error", title: "Couldn't update the password", text: (err as Error).message });
+    } finally {
+      setBusy(false);
+    }
   };
   const bind = (k: keyof typeof v) => ({ id: `s-${k}`, type: "password", className: "input", value: v[k], "aria-invalid": !!errs[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV({ ...v, [k]: e.target.value }) });
   return (
-    <Panel title="Security">
-      <DemoNotice className="mb-6">Authentication backend is not connected. This form validates input but does not change any password.</DemoNotice>
+    <Panel title="Security" text={`Signed in as ${state.user?.email}.`}>
       <form onSubmit={submit} noValidate className="max-w-md space-y-4">
-        <Field label="Current password" htmlFor="s-current" error={errs.current}><input {...bind("current")} autoComplete="current-password" /></Field>
-        <Field label="New password" htmlFor="s-next" error={errs.next}><input {...bind("next")} autoComplete="new-password" /></Field>
+        <Field label="New password" htmlFor="s-next" error={errs.next} hint="At least 8 characters, including a number."><input {...bind("next")} autoComplete="new-password" /></Field>
         <Field label="Confirm new password" htmlFor="s-confirm" error={errs.confirm}><input {...bind("confirm")} autoComplete="new-password" /></Field>
-        <Button type="submit">Update password</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Updating…" : "Update password"}</Button>
       </form>
-      <div className="mt-8 border-t border-line pt-6">
-        <Row title="Two-factor authentication" text="Available once accounts move to a secure backend."><Badge>Planned</Badge></Row>
-      </div>
-    </Panel>
-  );
-}
-
-function AppsSection() {
-  const { state, update } = useStore();
-  const toast = useToast();
-  const toggle = (key: string, name: string) => {
-    const on = state.notifyRequests.includes(key);
-    update((s) => ({ ...s, notifyRequests: on ? s.notifyRequests.filter((k) => k !== key) : [...s.notifyRequests, key] }));
-    toast({ tone: "info", title: on ? `Stopped watching ${name}` : `We'll flag ${name} when it's ready`, text: on ? undefined : "Saved in this browser." });
-  };
-  return (
-    <Panel title="Connected applications" text="Integrations let agents work with tools you already use.">
-      <ul className="space-y-3">
-        {integrations.map((i) => {
-          const watching = state.notifyRequests.includes(i.key);
-          return (
-            <li key={i.key} className="flex flex-col gap-3 rounded-xl border border-line p-4 sm:flex-row sm:items-center">
-              <div className="flex-1">
-                <div className="flex items-center gap-2"><p className="font-medium">{i.name}</p><Badge>Not available yet</Badge></div>
-                <p className="mt-1 text-sm text-muted">{i.description}</p>
-              </div>
-              <Button size="sm" variant={watching ? "secondary" : "ghost"} onClick={() => toggle(i.key, i.name)} aria-pressed={watching}>
-                {watching ? "Watching ✓" : "Notify me"}
-              </Button>
-            </li>
-          );
-        })}
-      </ul>
     </Panel>
   );
 }
@@ -280,7 +234,7 @@ function SystemSection() {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted">{r.s.label}</span>
-                <Badge tone={r.s.live ? "lime" : "info"}>{r.s.live ? "Live" : "Demo"}</Badge>
+                <Badge tone={r.s.live ? "lime" : "info"}>{r.s.live ? "Live" : "Fallback"}</Badge>
               </div>
             </li>
           ))}

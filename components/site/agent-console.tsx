@@ -1,37 +1,69 @@
 "use client";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Bot, CornerDownRight, FileText } from "lucide-react";
-import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Bot, Play, Square } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { statusMeta } from "@/components/site/agent-showcase";
 import { Badge } from "@/components/ui/badge";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { RichText } from "@/components/ui/rich-text";
+import { aiClient, type AiMode } from "@/lib/client/ai";
+import { createTypewriter } from "@/lib/client/typewriter";
 import { seedAgents } from "@/lib/data/agents";
 import { cn } from "@/lib/utils";
 
-/** Illustrative flows: what each starter agent does with a typical request. Not real output. */
-const flows: Record<string, { input: string; steps: string[]; output: string }> = {
-  atlas: { input: "Draft a friendly reply to a customer asking when their order will arrive.", steps: ["Reads the request and its tone", "Asks for missing details if needed", "Drafts a clear, warm reply"], output: "Draft reply, ready to review" },
-  lumen: { input: "Summarise a long product brief before tomorrow's review.", steps: ["Reads the full document", "Extracts key points and open questions", "Suggests practical next steps"], output: "Structured research notes" },
-  relay: { input: "Prepare everything we need for a product launch.", steps: ["Breaks the goal into ordered steps", "Adds inputs, outputs, and checkpoints", "Hands tasks to your workspace"], output: "Workflow plan with checkpoints" },
-  ledger: { input: "Explain the trade-off between bonds and equities.", steps: ["Explains each concept plainly", "Highlights risks and trade-offs", "Notes that it's educational, not advice"], output: "Plain-language explanation" },
-  forge: { input: "Design an endpoint for saving user preferences.", steps: ["Proposes the data shape", "Writes TypeScript types", "Covers validation and error handling"], output: "Integration specification" },
+/** Suggested first requests. Editable; the run itself is a real call to the AI provider. */
+const examples: Record<string, string> = {
+  atlas: "Draft a friendly reply to a customer asking when their order will arrive. Keep it short.",
+  lumen: "Summarise the main trade-offs of remote work for a small team, with open questions.",
+  relay: "Plan the steps to launch a small product landing page in one week.",
+  ledger: "Explain the trade-off between bonds and equities in plain language.",
+  forge: "Design an API endpoint for saving user preferences, with TypeScript types.",
 };
+
+type Phase = "idle" | "running" | "done" | "error";
 
 export function AgentConsole() {
   const [id, setId] = useState(seedAgents[0].id);
-  const [step, setStep] = useState(0);
-  const reduce = useReducedMotion();
   const agent = seedAgents.find((a) => a.id === id)!;
-  const flow = flows[id];
+  const [task, setTask] = useState(examples[id] ?? "");
+  const [out, setOut] = useState("");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [mode, setMode] = useState<AiMode | null>(null);
+  const [error, setError] = useState("");
+  const ctrl = useRef<AbortController | null>(null);
 
+  // switching agents stops any run and loads that agent's suggested request
   useEffect(() => {
-    setStep(0);
-    if (reduce) { setStep(flow.steps.length); return; }
-    const t = setInterval(() => setStep((s) => (s >= flow.steps.length + 1 ? 0 : s + 1)), 1300);
-    return () => clearInterval(t);
-  }, [id, flow.steps.length, reduce]);
+    ctrl.current?.abort();
+    setTask(examples[id] ?? ""); setOut(""); setPhase("idle"); setMode(null); setError("");
+  }, [id]);
+  useEffect(() => () => ctrl.current?.abort(), []);
 
-  const done = step > flow.steps.length - 1;
+  const run = async () => {
+    if (!task.trim() || phase === "running") return;
+    const c = new AbortController(); ctrl.current = c;
+    const tw = createTypewriter(setOut);
+    setOut(""); setError(""); setMode(null); setPhase("running");
+    try {
+      const res = await aiClient.runAgentStream(
+        { name: agent.name, category: agent.category, instructions: agent.instructions, capabilities: agent.capabilities, workflow: agent.workflow },
+        task.trim(),
+        { signal: c.signal, onMeta: (m) => setMode(m.mode), onDelta: (t) => tw.push(t) },
+      );
+      tw.push(res.text);
+      await tw.finish();
+      setMode(res.mode);
+      if (!c.signal.aborted) setPhase("done");
+    } catch (e) {
+      tw.stop();
+      if (c.signal.aborted) { setOut(tw.text); setPhase(tw.text ? "done" : "idle"); return; }
+      setOut(tw.text);
+      setError((e as Error).message || "The run couldn't finish. Try again in a moment.");
+      setPhase("error");
+    }
+  };
+
+  const running = phase === "running";
 
   return (
     <div className="grid gap-4 lg:grid-cols-[300px_1fr] lg:gap-6">
@@ -56,7 +88,7 @@ export function AgentConsole() {
         })}
       </div>
 
-      <div className="card relative overflow-hidden p-5 sm:p-7 md:p-9">
+      <div className="card relative min-w-0 overflow-hidden p-5 sm:p-7 md:p-9">
         <div className="grid-bg pointer-events-none absolute inset-0 opacity-40" aria-hidden />
         <AnimatePresence mode="wait">
           <motion.div key={id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.35 }} className="relative">
@@ -68,46 +100,37 @@ export function AgentConsole() {
               <Badge tone={statusMeta[agent.status].tone} dot={agent.status === "active"}>{statusMeta[agent.status].label}</Badge>
             </div>
 
-            <div className="mt-8 grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-stretch">
-              <div className="rounded-xl border border-line bg-ink/70 p-4">
-                <p className="text-[0.7rem] uppercase tracking-[0.18em] text-subtle">Example request</p>
-                <p className="mt-2 text-sm leading-relaxed">{flow.input}</p>
-              </div>
-
-              <div className="relative flex items-center justify-center md:w-14" aria-hidden>
-                <div className="h-8 w-px bg-line-strong md:h-px md:w-full" />
-                {!reduce && (
-                  <motion.span className="absolute size-1.5 rounded-full bg-lime shadow-[0_0_8px_2px_rgba(245,245,245,.6)]"
-                    animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.3, repeat: Infinity }} />
-                )}
-              </div>
-
-              <ol className="space-y-2.5 rounded-xl border border-line bg-ink/40 p-4">
-                {flow.steps.map((s, i) => {
-                  const lit = step > i;
-                  const current = step === i + 1 && !reduce;
-                  return (
-                    <li key={s} className="flex items-center gap-3 text-sm">
-                      <span className={cn("grid size-5 shrink-0 place-items-center rounded-full border transition-all duration-500",
-                        lit ? "border-lime/70 bg-lime/15" : "border-line-strong")}>
-                        <span className={cn("size-1.5 rounded-full transition-colors duration-500", lit ? "bg-lime" : "bg-transparent", current && "pulse-soft")} />
-                      </span>
-                      <span className={cn("transition-colors duration-500", lit ? "text-fg" : "text-subtle")}>{s}</span>
-                    </li>
-                  );
-                })}
+            {agent.workflow && (
+              <ol className="mt-6 flex flex-wrap gap-2" aria-label="Workflow">
+                {agent.workflow.map((s, i) => (
+                  <li key={s} className="rounded-full border border-line bg-ink/40 px-3 py-1 text-xs text-muted"><span className="mr-1.5 text-subtle">{i + 1}</span>{s}</li>
+                ))}
               </ol>
-            </div>
+            )}
 
-            <div className={cn("mt-4 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-all duration-500",
-              done ? "border-lime/40 bg-lime/[0.06] text-fg" : "border-line text-subtle")}>
-              <CornerDownRight className={cn("size-4", done ? "text-lime" : "")} aria-hidden />
-              <FileText className="size-4" aria-hidden />
-              {flow.output}
-            </div>
+            <form className="mt-6" onSubmit={(e) => { e.preventDefault(); void run(); }}>
+              <label htmlFor="console-task" className="text-[0.7rem] uppercase tracking-[0.18em] text-subtle">Request</label>
+              <textarea id="console-task" rows={2} maxLength={600} value={task} onChange={(e) => setTask(e.target.value)} disabled={running}
+                className="input mt-2 w-full resize-none bg-ink/70 text-sm leading-relaxed" />
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {running ? (
+                  <Button type="button" variant="secondary" size="sm" onClick={() => ctrl.current?.abort()}><Square className="size-3.5" /> Stop</Button>
+                ) : (
+                  <Button type="submit" size="sm" disabled={!task.trim()}><Play className="size-3.5" /> Run {agent.name}</Button>
+                )}
+                {mode && <Badge tone={mode === "live" ? "lime" : "info"}>{mode === "live" ? "Live AI" : "Simulated (no AI provider connected)"}</Badge>}
+              </div>
+            </form>
+
+            {(out || running || error) && (
+              <div className="mt-5 max-h-[26rem] overflow-y-auto rounded-xl border border-line bg-ink/60 p-4 text-sm" aria-live="polite" aria-busy={running}>
+                {out ? <RichText text={running ? `${out}▍` : out} /> : running ? <p className="text-subtle">{agent.name} is working…</p> : null}
+                {error && <p role="alert" className="mt-3 text-sm text-danger">{error}</p>}
+              </div>
+            )}
 
             <div className="mt-8 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-xs text-subtle">Illustrative flow. Run the agent in the dashboard to see real results.</p>
+              <p className="text-xs text-subtle">Runs this agent&apos;s real instructions. Save results and history in the dashboard.</p>
               <ButtonLink href={`/dashboard/agents/${agent.id}`} variant="secondary" size="sm">Open {agent.name} <ArrowRight className="size-3.5" /></ButtonLink>
             </div>
           </motion.div>

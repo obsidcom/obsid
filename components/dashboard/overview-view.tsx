@@ -50,7 +50,7 @@ export function OverviewView() {
     { icon: Sparkles, name: "AI", status: status ? (status.ai.live ? status.ai.label : "Simulated") : statusError ? "Unavailable" : "Checking…", tone: status?.ai.live ? "lime" : statusError ? "danger" : "info" },
     { icon: KeyRound, name: "Authentication", status: status ? (status.auth.live ? status.auth.label : "Demo profile") : statusError ? "Unavailable" : "Checking…", tone: status?.auth.live ? "lime" : statusError ? "danger" : "info" },
     { icon: Database, name: "Data storage", status: status ? (status.data.live ? status.data.label : "This browser only") : statusError ? "Unavailable" : "Checking…", tone: status?.data.live ? "lime" : statusError ? "danger" : "info" },
-    { icon: Plug, name: "Integrations", status: status ? (status.integrations.some((i) => i.connected) ? "Connected" : "Not connected") : statusError ? "Unavailable" : "Checking…", tone: statusError ? "danger" : "neutral" },
+    { icon: Plug, name: "Market data", status: status ? (status.market.live ? status.market.label : "Not connected") : statusError ? "Unavailable" : "Checking…", tone: status?.market.live ? "lime" : statusError ? "danger" : "info" },
   ] as const;
 
   return (
@@ -58,7 +58,7 @@ export function OverviewView() {
       <PageTitle
         title={ready ? `${greeting()}, ${state.user?.name.split(" ")[0] ?? "guest"}.` : "Welcome."}
         text={`You have ${openTasks === 0 ? "no" : openTasks} open ${openTasks === 1 ? "task" : "tasks"} and ${activeAgents} active ${activeAgents === 1 ? "agent" : "agents"}.`}
-        actions={!state.user && ready ? <Link href="/sign-up" className="text-sm font-medium text-lime hover:text-lime-soft">Create a demo profile →</Link> : undefined}
+        actions={undefined}
       />
 
       <section aria-labelledby="qa" className="mb-10">

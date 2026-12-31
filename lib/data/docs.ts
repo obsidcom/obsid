@@ -14,7 +14,7 @@ export const docSections: DocSection[] = [
     title: "Getting started",
     body: [
       { type: "code", content: "npm install\nnpm run dev        # http://localhost:3000\nnpm run build && npm start" },
-      { type: "p", content: "No environment variables are required: without them the app runs in a labelled demo mode. .env.example lists every setting: the AI provider and key, Finnhub, Upstash, and Supabase." },
+      { type: "p", content: "No environment variables are required: without them each service uses its labelled fallback. .env.example lists every setting: the AI provider and key, Finnhub, Upstash, and Supabase." },
     ],
   },
   {
@@ -36,12 +36,13 @@ export const docSections: DocSection[] = [
     id: "adapters",
     title: "Service adapters",
     body: [
-      { type: "p", content: "Each service has an interface and a demo implementation. The UI only depends on the interfaces, so real services can be connected without rebuilding the frontend." },
+      { type: "p", content: "Each service has an interface, a live implementation, and a labelled fallback. The UI only depends on the interfaces, so real services can be connected without rebuilding the frontend." },
       { type: "list", content: [
-        "AI: AiProvider (lib/services/ai/types.ts) with chat, runAgent, summarize. Implementations: simulated and Gemini. To connect another model, add lib/services/ai/<name>-provider.ts, register it in lib/services/ai/index.ts, and set OBSID_AI_PROVIDER=<name> on the server. Read its key from process.env inside the provider only.",
-        "Authentication: AuthAdapter (lib/client/auth.ts) with signIn, signUp, signOut. In use: demo adapter (local profile, password discarded). To connect, implement AuthService (lib/services/auth.ts) behind app/api/auth/* with HTTP-only session cookies, then point the client adapter at those routes.",
-        "Data: DataAdapter (lib/client/storage.ts) with load, save, clear. In use: localStorage. To connect, implement Repository<T> (lib/services/db.ts) in route handlers and swap in an API-backed adapter.",
-        "Status: GET /api/system/status reports which implementation backs each service. The dashboard uses it to show Live or Demo labels.",
+        "AI: AiProvider (lib/services/ai/types.ts) with chat, runAgent, summarize, and streaming chatStream and runAgentStream. In use: Gemini, with simulated as the labelled fallback. To connect another model, add lib/services/ai/<name>-provider.ts, register it in lib/services/ai/index.ts, and set OBSID_AI_PROVIDER=<name> on the server. Read its key from process.env inside the provider only.",
+        "Authentication: AuthAdapter (lib/client/auth.ts) with signIn, signUp, signOut, updatePassword. In use: Supabase Auth when NEXT_PUBLIC_SUPABASE_URL and the publishable key are set (optional; without an account the workspace stays in the browser).",
+        "Data: DataAdapter (lib/client/storage.ts) with load, save, clear. In use: localStorage, synced to the Supabase user_state table (Row Level Security) for signed-in users.",
+        "Market data: lib/services/market.ts calls Finnhub (quote, market status, metrics, profile, search) with server-side caching. Rate limits: Upstash Redis, with an in-memory fallback.",
+        "Status: GET /api/system/status reports which implementation backs each service. The dashboard uses it to show Live or Fallback labels.",
       ] },
     ],
   },
@@ -61,13 +62,13 @@ export const docSections: DocSection[] = [
   },
   {
     id: "states",
-    title: "Loading, error, empty and demo states",
+    title: "Loading, error, empty and fallback states",
     body: [
       { type: "list", content: [
         "Loading: skeletons while stored data loads, plus progress text during assistant replies and agent runs.",
         "Error: inline alerts with Retry for failed requests; network loss and timeouts get their own messages.",
         "Empty: every list (agents, runs, tasks, projects, workflows, documents, holdings, search results) has an empty state with a next action.",
-        "Demo: a notice on every simulated surface, plus “Simulated” badges on each response, run, and summary.",
+        "Fallback: if no AI provider is configured, replies, runs, and summaries carry a “Simulated” badge and a notice. Live output is labelled “Live”.",
       ] },
     ],
   },
@@ -75,8 +76,8 @@ export const docSections: DocSection[] = [
     id: "agents",
     title: "Agent execution",
     body: [
-      { type: "p", content: "An agent has a name, category, instructions, and capabilities. A run sends the agent spec and your task to POST /api/agents/run. The result is saved to the execution history with its mode." },
-      { type: "p", content: "In simulated mode, output is a template for the agent's category: notes for Research, workflow steps for Automation, educational notes for Finance, and an integration sketch for Developer. Every run is labelled “Simulated”. Paused and draft agents can't be run, and runs in progress can be cancelled." },
+      { type: "p", content: "An agent has a name, category, instructions, and capabilities. A run sends the agent spec and your task to POST /api/agents/run. The reply streams back as it is written and is saved to the execution history with its mode. With Gemini configured, every run is a real model call." },
+      { type: "p", content: "Only if no AI provider is configured does OBSID fall back to simulated mode: output is a template for the agent's category: notes for Research, workflow steps for Automation, educational notes for Finance, and an integration sketch for Developer. Every run is labelled “Simulated”. Paused and draft agents can't be run, and runs in progress can be cancelled." },
     ],
   },
   {
@@ -95,9 +96,9 @@ export const docSections: DocSection[] = [
     title: "Feature status",
     body: [
       { type: "list", content: [
-        "Working: all pages, navigation, search, filters, FAQ, modals, toasts; dashboard navigation; assistant conversations (create, rename, search, delete, per-agent chat); agent builder with visual workflow editor; agents (create, edit, select, pause, simulate runs, execution timeline); workspace tasks (create, edit, prioritise, complete, delete), projects, workflows, documents; finance with labelled sample data; settings.",
-        "Simulated: AI Assistant replies, agent runs, document summaries.",
-        "Demo: authentication (local profile), data storage (this browser), external integrations. Discord and Telegram channels are not live yet; X and GitHub are.",
+        "Working: all pages, navigation, search, filters, FAQ, modals, toasts; dashboard navigation; assistant conversations (create, rename, search, delete, per-agent chat); agent builder with visual workflow editor; agents (create, edit, select, pause, live streamed runs, execution timeline); workspace tasks (create, edit, prioritise, complete, delete), projects, workflows, documents; finance portfolio from your own entries and live Finnhub markets; settings.",
+        "Live: Assistant replies, agent runs, and document summaries through Google Gemini (streamed); market quotes, status, and metrics through Finnhub; rate limits through Upstash.",
+        "Data: your workspace is stored in this browser, with optional Supabase sync. Community: X and GitHub are live; Discord and Telegram are not open yet.",
       ] },
     ],
   },

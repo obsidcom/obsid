@@ -14,7 +14,7 @@ export function CommunityBand() {
         <Reveal className="mx-auto max-w-2xl text-center">
           <p className="eyebrow flex items-center justify-center gap-3"><span className="h-px w-6 bg-lime/70" aria-hidden />Community<span className="h-px w-6 bg-lime/70" aria-hidden /></p>
           <h2 className="display-lg mt-5">Build the Future Together.</h2>
-          <p className="lede mx-auto mt-6 max-w-lg">Join a growing community exploring the possibilities of connected intelligence.</p>
+          <p className="lede mx-auto mt-6 max-w-lg">Follow the build on X and explore the open source code on GitHub.</p>
         </Reveal>
         <Reveal delay={0.1} className="mx-auto mt-12 flex max-w-3xl flex-wrap justify-center gap-3">
           {socials.map((s) => {

@@ -52,7 +52,7 @@ export function Footer() {
       <div className="border-t border-line/60">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} OBSID. All rights reserved.</p>
-          <p>Preview release. Features marked “Demo” do not use live services.</p>
+          <p>Live AI by Google Gemini. Market data by Finnhub.</p>
         </div>
       </div>
     </footer>

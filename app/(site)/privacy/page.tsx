@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy Policy", description: "How O
 const items: { title: string; text: string }[] = [
   {
     title: "Data stored in your browser",
-    text: "Your conversations, agents, tasks, projects, documents, finance entries, watchlist, and preferences are saved in your browser's local storage. Clearing your browser data, or using Settings → Reset demo data, removes them from this device.",
+    text: "Your conversations, agents, tasks, projects, documents, finance entries, watchlist, and preferences are saved in your browser's local storage. Clearing your browser data, or using Settings → Reset workspace, removes them from this device.",
   },
   {
     title: "Optional accounts",

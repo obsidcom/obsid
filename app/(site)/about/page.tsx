@@ -29,7 +29,7 @@ export default function AboutPage() {
         <SectionHeading eyebrow="Principles" title="What guides every decision." />
         <div className="mt-12">
           <FeatureGrid columns={4} features={[
-            { icon: Eye, title: "Honest by design", text: "Demo features are labelled as demos. We never pretend an AI action happened when it didn't." },
+            { icon: Eye, title: "Honest by design", text: "Every result is labelled live or simulated. We never pretend an AI action happened when it didn't." },
             { icon: ShieldCheck, title: "Secure underneath", text: "Keys and sensitive operations stay on the server, never in the browser." },
             { icon: Compass, title: "Clarity over noise", text: "Fewer numbers, more understanding. Interfaces that help people think." },
             { icon: Handshake, title: "People in control", text: "Agents run when you start them, pause when you say, and keep a history." },

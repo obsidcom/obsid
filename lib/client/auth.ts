@@ -15,6 +15,8 @@ export interface AuthAdapter {
   signIn(email: string, password: string): Promise<AuthUser>;
   signUp(name: string, email: string, password: string): Promise<AuthUser>;
   signOut(): Promise<void>;
+  /** change the signed-in account's password */
+  updatePassword(password: string): Promise<void>;
 }
 
 export class AuthError extends Error {
@@ -38,6 +40,7 @@ export const demoAuthAdapter: AuthAdapter = {
     return { name: name.trim(), email: email.trim(), joinedAt: new Date().toISOString() };
   },
   async signOut() {},
+  async updatePassword() { throw new AuthError("There is no account to update."); },
 };
 
 /** Real accounts through Supabase Auth. The session lives in cookies managed by @supabase/ssr. */
@@ -61,6 +64,12 @@ export const supabaseAuthAdapter: AuthAdapter = {
   },
   async signOut() {
     await getSupabase()?.auth.signOut();
+  },
+  async updatePassword(password) {
+    const sb = getSupabase();
+    if (!sb) throw new AuthError("Accounts are not configured.");
+    const { error } = await sb.auth.updateUser({ password });
+    if (error) throw new AuthError(error.message);
   },
 };
 

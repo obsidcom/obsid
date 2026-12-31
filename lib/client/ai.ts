@@ -54,7 +54,6 @@ export interface SystemStatus {
   auth: ServiceStatus;
   data: ServiceStatus;
   market: ServiceStatus;
-  integrations: { key: string; name: string; connected: boolean }[];
 }
 
 export const systemClient = {

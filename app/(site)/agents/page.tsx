@@ -26,7 +26,7 @@ export default function AgentsPage() {
         ]} />
       </Section>
       <Section divider>
-        <SectionHeading eyebrow="In action" title="See how an agent works." text="Pick an agent to follow a typical request from input to result." />
+        <SectionHeading eyebrow="In action" title="See how an agent works." text="Pick an agent and run it on a real request. The answer is written live." />
         <div className="mt-10"><AgentConsole /></div>
       </Section>
       <Section divider>
