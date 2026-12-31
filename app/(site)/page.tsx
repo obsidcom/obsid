@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/site/hero";
+import { TokenBand } from "@/components/site/token-band";
 import { WorldLinks, WorldText, WorldVisual } from "@/components/site/world";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -115,6 +116,8 @@ export default function HomePage() {
           </WorldText>
         </div>
       </section>
+
+      <TokenBand />
     </>
   );
 }

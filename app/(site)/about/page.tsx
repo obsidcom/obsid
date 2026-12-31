@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Compass, Eye, Handshake, ShieldCheck } from "lucide-react";
 import { CommunityBand } from "@/components/site/community-band";
+import { TokenBand } from "@/components/site/token-band";
 import { Faq } from "@/components/site/faq";
 import { FinalCta } from "@/components/site/final-cta";
 import { Reveal } from "@/components/site/reveal";
@@ -52,6 +53,7 @@ export default function AboutPage() {
         </div>
       </Section>
       <CommunityBand />
+      <TokenBand className="!pt-0" />
       <FinalCta />
     </>
   );

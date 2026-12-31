@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-31
+
+### Added
+- $OBSID token section on the homepage and About page (X Layer, launched on Xeno), with a copyable contract address; the address is also in the footer and README
+
+### Fixed
+- "Create tasks" from an Assistant answer or an agent result always said "Tasks already exist", even though the tasks were added
+- Share cards serve static images with Content-Length so X shows the preview image
+
 ## [0.3.1] - 2026-12-31
 
 ### Changed

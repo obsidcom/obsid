@@ -15,8 +15,9 @@ An AI workspace (assistant, agent studio, workspace, and finance intelligence) w
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38bdf8?logo=tailwindcss&logoColor=white)
 ![Status](https://img.shields.io/badge/status-active_development-f5f5f5)
 [![X](https://img.shields.io/badge/@obsidrun-000000?logo=x&logoColor=white)](https://x.com/obsidrun)
+[![$OBSID](https://img.shields.io/badge/$OBSID-X_Layer-000000)](https://xeno.cash/token/0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa)
 
-[**obsid.run**](https://obsid.run) · [X @obsidrun](https://x.com/obsidrun) · [Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
+[**obsid.run**](https://obsid.run) · [X @obsidrun](https://x.com/obsidrun) · [$OBSID](#-obsid-token) · [Features](#-features) · [Quick start](#-quick-start) · [Configuration](#-configuration) · [Architecture](#-architecture) · [API](#-api-reference) · [Contributing](#-contributing)
 
 </div>
 
@@ -25,6 +26,7 @@ An AI workspace (assistant, agent studio, workspace, and finance intelligence) w
 ## Table of contents
 
 - [About](#-about)
+- [$OBSID token](#-obsid-token)
 - [Features](#-features)
 - [Tech stack](#-tech-stack)
 - [Quick start](#-quick-start)
@@ -67,6 +69,21 @@ The public site tells the story in eight cinematic "worlds" (Hero, Intelligence,
 - **Server-side secrets.** API keys are read only in server modules and never reach the browser.
 - **Graceful degradation.** Every external service is optional. If a key is missing, that feature falls back to a clearly labelled demo mode and the app keeps working.
 - **Less numbers, more intelligence.** The interface stays calm and readable, with fewer dashboards and clearer explanations.
+
+---
+
+## ✦ $OBSID token
+
+$OBSID is the community token of OBSID, live on **X Layer** and launched on **[Xeno](https://xeno.cash/token/0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa)**.
+
+| | |
+|---|---|
+| **Ticker** | $OBSID |
+| **Chain** | X Layer |
+| **Contract address** | `0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa` |
+| **Launchpad** | [xeno.cash/token/0xdc5f…4baa](https://xeno.cash/token/0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa) |
+
+Always check the contract address before you trade. The official address is the one above, also shown on [obsid.run](https://obsid.run) and posted by [@obsidrun](https://x.com/obsidrun). $OBSID is not required to use OBSID. Nothing here is financial advice, and crypto assets can lose all of their value.
 
 ---
 
