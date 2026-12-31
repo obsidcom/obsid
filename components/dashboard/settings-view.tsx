@@ -133,6 +133,9 @@ function PreferencesSection() {
             <option value="overview">Overview</option><option value="assistant">Assistant</option><option value="agents">Agents</option><option value="workspace">Workspace</option>
           </select>
         </Row>
+        <Row title="Scheduled daily brief" text="Write your daily brief automatically the first time you open OBSID each day.">
+          <Switch checked={prefs.autoBrief} onChange={(v) => { set("autoBrief", v); toast({ title: v ? "Daily brief scheduled" : "Scheduled brief turned off" }); }} label="Scheduled daily brief" />
+        </Row>
       </Panel>
       <Panel title="Workspace data" text="Remove everything OBSID has stored in this browser: conversations, agents you built, runs, tasks, documents, finance entries, and your watchlist.">
         <Button variant="danger" onClick={() => setConfirm(true)}>Reset workspace</Button>

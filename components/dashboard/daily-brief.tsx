@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/ui/rich-text";
+import { ShareButton } from "@/components/ui/share-button";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/toast";
 import { aiClient, type AiMode, type AgentSpec } from "@/lib/client/ai";
 import { addDoc, addTasks, extractActions } from "@/lib/client/ecosystem";
@@ -16,11 +18,11 @@ const BRIEF_AGENT: AgentSpec = {
   category: "Assistant",
   instructions: [
     "You write the user's daily brief from the data in their message and the market data block, and nothing else.",
-    "Use these sections in Markdown: '### Focus today' (up to three open tasks to do first, high priority first, one short line each on why or how),",
+    "Use these sections in Markdown: '### Focus today' (up to three open tasks to do first, keeping the order given, one short line each on why or how; write task titles exactly as given),",
     "'### Markets' (one line per watchlist symbol in the form '**SYMBOL** price (day change %)', using the numbers exactly as given in the market data and no dates, ranges, or sources on those lines; then one neutral sentence on the overall picture; no predictions, no advice),",
     "'### Agent work' (what recent agent runs did, one line each).",
     "Start directly with the first section, without an introduction.",
-    "Mention a task's priority only when the task line says '(high priority)'; never assign or guess priorities.",
+    "Never mention or invent priorities; the user's data says whether any exist.",
     "Do not write dates, times, or timestamps anywhere in the brief.",
     "If a section has no data, say so in one short line. Never invent tasks, prices, news, or numbers. Keep the whole brief under 180 words.",
   ].join(" "),
@@ -38,7 +40,8 @@ function briefRequest(s: State) {
   const open = s.tasks.filter((t) => !t.done);
   const rank = { high: 0, normal: 1, low: 2 } as const;
   const tasks = [...open].sort((a, b) => rank[a.priority] - rank[b.priority]).slice(0, 12)
-    .map((t) => `- ${t.title}${t.priority === "high" ? " (high priority)" : ""}`);
+    .map((t) => `- ${t.title}`);
+  const high = open.filter((t) => t.priority === "high").map((t) => t.title);
   const names = new Map(s.agents.map((a) => [a.id, a.name]));
   const runs = s.runs.slice(0, 4).map((r) => `- ${names.get(r.agentId) ?? "Agent"}: "${r.input.slice(0, 120)}" (${r.status}, ${timeAgo(r.finishedAt)})`);
   const watch = s.watchlist.slice(0, 5);
@@ -46,7 +49,8 @@ function briefRequest(s: State) {
   return [
     `Today is ${today}. Write my daily brief.`,
     "",
-    `Open tasks (${open.length}):`, ...(tasks.length ? tasks : ["- none"]),
+    `Open tasks (${open.length}), most important first:`, ...(tasks.length ? tasks : ["- none"]),
+    high.length ? `Marked high priority by me: ${high.join("; ")}` : "No task has a priority set.",
     "",
     `Watchlist: ${watch.length ? watch.join(", ") : "empty"}`,
     "",
@@ -69,6 +73,22 @@ export function DailyBrief() {
 
   useEffect(() => { const b = read(); if (b) { setBrief(b); setText(b.text); setMode(b.mode); setPhase("done"); } }, []);
   useEffect(() => () => ctrl.current?.abort(), []);
+
+  // Scheduled brief: written on the first visit of each day when the preference is on
+  const auto = state.prefs.autoBrief;
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!ready || !auto || autoRan.current || phase === "running") return;
+    const last = read();
+    if (last && new Date(last.at).toDateString() === new Date().toDateString()) return;
+    autoRan.current = true;
+    void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, auto]);
+  const setAuto = (v: boolean) => {
+    update((s) => ({ ...s, prefs: { ...s.prefs, autoBrief: v } }));
+    toast({ title: v ? "Daily brief scheduled" : "Scheduled brief turned off", text: v ? "It will be written the first time you open OBSID each day." : undefined });
+  };
 
   const run = async () => {
     if (phase === "running") return;
@@ -148,11 +168,16 @@ export function DailyBrief() {
           {phase === "done" && brief && (
             <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
               <Button size="sm" variant="ghost" onClick={save}><FilePlus2 className="size-3.5" /> Save to Workspace</Button>
+              <ShareButton item={{ title: `Daily brief · ${new Date(brief.at).toLocaleDateString("en-US", { month: "long", day: "numeric" })}`, text: brief.text, source: "Daily brief", mode: brief.mode }} />
               {actions.length > 0 && <Button size="sm" variant="ghost" onClick={createTasks}><ListPlus className="size-3.5" /> Create {actions.length} task{actions.length === 1 ? "" : "s"}</Button>}
             </div>
           )}
         </div>
       )}
+      <div className="relative mt-5 flex items-center justify-between gap-4 rounded-xl border border-line px-4 py-3">
+        <div><p className="text-sm font-medium">Write it automatically each day</p><p className="mt-0.5 text-xs text-muted">Your brief is ready the first time you open OBSID each day, no click needed.</p></div>
+        <Switch checked={auto} onChange={setAuto} label="Write the daily brief automatically each day" />
+      </div>
       <p className="relative mt-4 text-xs text-subtle">Uses only what&apos;s in your workspace and live quotes for your watchlist. Information only, not financial advice.</p>
     </section>
   );

@@ -103,7 +103,9 @@ Always check the contract address before you trade. The official address is the 
 <details open>
 <summary><b>Dashboard</b></summary>
 
-- **Overview**: greeting, activity feed, system status, and a **Daily brief**: one click streams a short brief of your open tasks, live watchlist quotes (Finnhub), and recent agent runs, built only from your own data; save it as a document or turn its next steps into tasks
+- **Overview**: greeting, activity feed, system status, and a **Daily brief**: one click streams a short brief of your open tasks, live watchlist quotes (Finnhub), and recent agent runs, built only from your own data; save it as a document or turn its next steps into tasks, and optionally have it written automatically each day
+- **Agent teams**: up to three agents work on one job in order, each building on the previous agent's result, streamed live step by step
+- **Share links**: publish any answer, agent result, or brief as a read-only page (`/s/…`, not indexed, kept for 90 days)
 - **Assistant**: conversations sidebar (rename, delete, search), answers streamed live as they are written, Markdown rendering, copy, save to Workspace, create tasks from next steps, suggested follow-ups, an agent picker, and `?agent=` / `?new=1` deep links
 - **Agent Studio**: four-step builder, visual workflow editor (add, edit, reorder, remove steps), detail view with Run / History / Config tabs, and an execution timeline
 - **Workspace**: tasks (priority, inline edit, projects), workflows, and documents with AI summaries

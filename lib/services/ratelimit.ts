@@ -8,11 +8,12 @@ import { fail } from "./http";
  * Uses Upstash Redis when configured, so limits hold across server instances and restarts.
  * Without it, a small in-memory limiter is used (fine for a single server).
  */
-type Bucket = "ai" | "aiDaily" | "market";
+type Bucket = "ai" | "aiDaily" | "market" | "share";
 const RULES: Record<Bucket, { tokens: number; window: `${number} ${"s" | "m" | "h" | "d"}`; ms: number; message: string }> = {
   ai: { tokens: 15, window: "1 m", ms: 60_000, message: "You're sending requests quickly. Please wait a moment and try again." },
   aiDaily: { tokens: 200, window: "1 d", ms: 86_400_000, message: "Daily AI limit reached. It resets within 24 hours." },
   market: { tokens: 40, window: "1 m", ms: 60_000, message: "Too many market data requests. Please wait a minute." },
+  share: { tokens: 20, window: "1 h", ms: 3_600_000, message: "You've created a lot of share links. Try again in an hour." },
 };
 
 const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? Redis.fromEnv() : null;

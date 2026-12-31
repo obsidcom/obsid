@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { RichText } from "@/components/ui/rich-text";
+import { ShareButton } from "@/components/ui/share-button";
 import { useToast } from "@/components/ui/toast";
 import { TypingDots } from "@/components/ui/typing";
 import { aiClient } from "@/lib/client/ai";
@@ -296,7 +297,7 @@ export function AssistantView() {
               </div>
             ) : (
               <ul className="mx-auto max-w-3xl space-y-7">
-                {messages.map((m) => <MessageRow key={m.id} m={m} agents={state.agents} onSaveDoc={saveDoc} onCreateTasks={createTasks} />)}
+                {messages.map((m) => <MessageRow key={m.id} m={m} title={conversation?.title ?? "OBSID answer"} agents={state.agents} onSaveDoc={saveDoc} onCreateTasks={createTasks} />)}
                 {loading && (stream ? (
                   <li className="flex gap-3.5" aria-live="off">
                     <Avatar agent={agent} />
@@ -376,7 +377,7 @@ function Avatar({ agent }: { agent: Agent | null | undefined }) {
   );
 }
 
-function MessageRow({ m, agents, onSaveDoc, onCreateTasks }: { m: ChatMessage; agents: Agent[]; onSaveDoc: (m: ChatMessage) => void; onCreateTasks: (m: ChatMessage) => void }) {
+function MessageRow({ m, title, agents, onSaveDoc, onCreateTasks }: { m: ChatMessage; title: string; agents: Agent[]; onSaveDoc: (m: ChatMessage) => void; onCreateTasks: (m: ChatMessage) => void }) {
   const [copied, setCopied] = useState(false);
   const actions = m.role === "assistant" ? extractActions(m.content).length : 0;
   const agent = agents.find((a) => a.id === m.agentId);
@@ -411,6 +412,7 @@ function MessageRow({ m, agents, onSaveDoc, onCreateTasks }: { m: ChatMessage; a
               <ListPlus className="size-3.5" /> Create {actions} task{actions === 1 ? "" : "s"}
             </button>
           )}
+          <ShareButton compact item={{ title, text: m.content, source: agent?.name ?? "OBSID Assistant", mode: m.mode === "simulated" ? "simulated" : "live" }} />
         </div>
       </div>
     </motion.li>

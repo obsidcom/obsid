@@ -1,5 +1,5 @@
 "use client";
-import { Bot, Pause, Play, Plus, Search } from "lucide-react";
+import { Bot, Pause, Play, Plus, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -52,7 +52,7 @@ export function AgentsView() {
   return (
     <div className="mx-auto max-w-6xl">
       <PageTitle title="AI Agents" text="Browse, create, and manage agents. Each run is recorded in the agent's execution history."
-        actions={<ButtonLink href="/dashboard/agents/new"><Plus className="size-4" /> New agent</ButtonLink>} />
+        actions={<div className="flex flex-wrap gap-2"><ButtonLink href="/dashboard/agents/team" variant="secondary"><Users className="size-4" /> Agent team</ButtonLink><ButtonLink href="/dashboard/agents/new"><Plus className="size-4" /> New agent</ButtonLink></div>} />
 
       <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">
         <label className="relative block lg:w-72">

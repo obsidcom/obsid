@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { WorkflowPreview } from "@/components/dashboard/agent-builder";
 import { CinematicScene } from "@/components/site/cinematic-scene";
 import { Badge } from "@/components/ui/badge";
+import { ShareButton } from "@/components/ui/share-button";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DemoNotice } from "@/components/ui/demo-notice";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -197,6 +198,7 @@ export function AgentDetailView({ id }: { id: string }) {
         <Button size="sm" variant="ghost" onClick={() => saveDoc(r)}><FilePlus2 className="size-3.5" /> Save to Workspace</Button>
         {n > 0 && <Button size="sm" variant="ghost" onClick={() => createTasks(r)}><ListPlus className="size-3.5" /> Create {n} task{n === 1 ? "" : "s"}</Button>}
         {linkedOpen && <Button size="sm" variant="ghost" onClick={() => completeTask(r.taskId!)}><CheckCircle2 className="size-3.5" /> Mark task done</Button>}
+        <ShareButton item={{ title: `${agent.name}: ${r.input.slice(0, 100)}`, text: r.output, source: agent.name, mode: r.mode }} />
       </>
     );
   };

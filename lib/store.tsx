@@ -28,6 +28,8 @@ export interface Prefs {
   glow: boolean;
   motion: "system" | "reduced";
   startPage: "overview" | "assistant" | "agents" | "workspace";
+  /** write the daily brief automatically the first time OBSID is opened each day */
+  autoBrief: boolean;
   language: "en" | "id";
   notifications: { product: boolean; agents: boolean; insights: boolean; security: boolean };
 }
@@ -62,6 +64,7 @@ export const initialState = (): State => {
       glow: true,
       motion: "system",
       startPage: "overview",
+      autoBrief: false,
       language: "en",
       notifications: { product: true, agents: true, insights: false, security: true },
     },

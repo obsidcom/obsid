@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-31
+
+### Added
+- Agent teams (/dashboard/agents/team): put up to three agents on one job; each step streams live and builds on the previous agent's result, every step is saved to that agent's history, and the result can be saved, turned into tasks, or shared
+- Shareable answers: publish any Assistant answer, agent result, team result, or daily brief as a read-only link (/s/…), stored in Upstash Redis for 90 days and never indexed by search engines
+- Scheduled daily brief: when turned on (Overview or Settings → Preferences), the brief is written automatically the first time OBSID is opened each day
+
+### Fixed
+- The daily brief no longer labels normal tasks as high priority
+
 ## [0.4.0] - 2026-12-31
 
 ### Added
