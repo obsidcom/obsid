@@ -103,8 +103,8 @@ Always check the contract address before you trade. The official address is the 
 <details open>
 <summary><b>Dashboard</b></summary>
 
-- **Overview**: greeting, activity feed, and system status (which services are live and which are demo)
-- **Assistant**: conversations sidebar (rename, delete, search), Markdown rendering, a typing indicator, copy, suggested follow-ups, an agent picker, and `?agent=` / `?new=1` deep links
+- **Overview**: greeting, activity feed, system status, and a **Daily brief**: one click streams a short brief of your open tasks, live watchlist quotes (Finnhub), and recent agent runs, built only from your own data; save it as a document or turn its next steps into tasks
+- **Assistant**: conversations sidebar (rename, delete, search), answers streamed live as they are written, Markdown rendering, copy, save to Workspace, create tasks from next steps, suggested follow-ups, an agent picker, and `?agent=` / `?new=1` deep links
 - **Agent Studio**: four-step builder, visual workflow editor (add, edit, reorder, remove steps), detail view with Run / History / Config tabs, and an execution timeline
 - **Workspace**: tasks (priority, inline edit, projects), workflows, and documents with AI summaries
 - **Finance**: portfolio entries, allocation bar, rule-based insights, a live **Markets** watchlist with symbol search, asset discovery, and risk education
