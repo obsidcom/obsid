@@ -5,6 +5,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+### Added
+- Streaming AI: Assistant replies and agent results appear as they are written (Gemini streaming over server-sent events), with a paced typewriter reveal
+- Agents show a Live output card while a run is in progress
+- Stop keeps the part of a reply that was already written, marked as stopped
+- Simulated mode streams its template replies word by word, still labelled Simulated
+
+### Changed
+- /api/chat and /api/agents/run accept {stream: true}; JSON responses are unchanged
+
 ## [0.2.0] - 2026-12-28
 
 ### Added
