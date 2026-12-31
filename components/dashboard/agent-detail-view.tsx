@@ -17,6 +17,7 @@ import { Tabs } from "@/components/ui/tabs";
 import { useToast } from "@/components/ui/toast";
 import { aiClient } from "@/lib/client/ai";
 import { addDoc, addTasks, extractActions } from "@/lib/client/ecosystem";
+import { createTypewriter } from "@/lib/client/typewriter";
 import { ApiError, isAbort } from "@/lib/client/http";
 import { workflowTemplates, type AgentRun } from "@/lib/data/agents";
 import { useStore } from "@/lib/store";
@@ -52,6 +53,8 @@ export function AgentDetailView({ id }: { id: string }) {
   const [filter, setFilter] = useState<RunFilter>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [taskId, setTaskId] = useState<string>("");
+  // text of the run result while it streams in
+  const [stream, setStream] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   // set synchronously so a double click can't start the same run twice
   const busyRef = useRef(false);
@@ -111,8 +114,15 @@ export function AgentDetailView({ id }: { id: string }) {
     const linked = taskId || undefined;
     const prj = projectName(state.tasks.find((t) => t.id === linked)?.projectId);
     const prompt = linked && prj ? `${task}\n\n(Workspace task from the project "${prj}".)` : task;
+    // the result streams into the "Live output" card, revealed smoothly
+    let text = "";
+    const tw = createTypewriter(setStream);
     try {
-      const res = await aiClient.runAgent({ name: agent.name, category: agent.category, instructions: agent.instructions, capabilities: agent.capabilities, workflow }, prompt, ctrl.signal, state.watchlist);
+      const res = await aiClient.runAgentStream({ name: agent.name, category: agent.category, instructions: agent.instructions, capabilities: agent.capabilities, workflow }, prompt, {
+        signal: ctrl.signal, watchlist: state.watchlist,
+        onDelta: (t) => { text = t; tw.push(t); },
+      });
+      await tw.finish();
       setProgress(workflow.length);
       saveRun({ input: task, output: res.text, mode: res.mode, status: "completed", startedAt, taskId: linked, usedMarketData: res.usedMarketData });
       log(`${agent.name} ${res.mode === "live" ? "completed a run" : "completed a simulated run"}${linked ? ` for “${taskTitle(linked)}”` : ""}`);
@@ -126,10 +136,15 @@ export function AgentDetailView({ id }: { id: string }) {
         // the same task is already running; nothing new was executed
         toast({ tone: "info", title: "Already running", text: err.message });
       } else {
-        saveRun({ input: task, output: cancelled ? "Run cancelled before completion." : (err as Error).message, mode: live ? "live" : "simulated", status: cancelled ? "cancelled" : "failed", startedAt, taskId: linked });
+        // keep any output that was already written
+        const partial = text.trim() ? `${text.trimEnd()}\n\n` : "";
+        const note = cancelled ? "*Run cancelled before completion.*" : `*${(err as Error).message}*`;
+        saveRun({ input: task, output: `${partial}${note}`, mode: live ? "live" : "simulated", status: cancelled ? "cancelled" : "failed", startedAt, taskId: linked });
         toast({ tone: cancelled ? "info" : "error", title: cancelled ? "Run cancelled" : "Run failed", text: cancelled ? undefined : `${(err as Error).message} You can run it again from History.` });
       }
     } finally {
+      tw.stop();
+      setStream("");
       busyRef.current = false;
       setRunning(false);
       abortRef.current = null;
@@ -287,6 +302,18 @@ export function AgentDetailView({ id }: { id: string }) {
                 {running && <p className="mt-4 text-xs text-subtle">The agent follows these steps in a single pass and returns one result.</p>}
                 {!agent.workflow?.length && <p className="mt-4 text-xs text-subtle">Using the {agent.category} template. <Link href={`/dashboard/agents/${agent.id}/edit`} className="text-lime">Customise</Link></p>}
               </section>
+
+              {running && (
+                <section className="card p-6 lg:col-span-2" aria-label="Live output" aria-busy="true">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="mr-auto font-medium">Live output</h2>
+                    <Badge tone="lime" dot>{stream ? "Writing" : "Starting"}</Badge>
+                  </div>
+                  {stream
+                    ? <RichText text={`${stream}▍`} className="mt-4 text-[0.94rem] leading-relaxed text-fg/90" />
+                    : <p className="mt-4 text-sm text-subtle">{agent.name} is preparing the result…</p>}
+                </section>
+              )}
 
               <AnimatePresence>
                 {lastRun && !running && (

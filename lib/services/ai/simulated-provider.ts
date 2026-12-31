@@ -11,6 +11,16 @@ import type { AgentSpec, AiProvider, AiResult, AiTurn } from "./types";
 
 const ID = "simulated";
 const wait = (min = 450, max = 1100) => new Promise((r) => setTimeout(r, min + Math.random() * (max - min)));
+/** Emit text in small word groups, like a model writing, stopping early if aborted. */
+async function replay(text: string, onDelta: (t: string) => void, signal?: AbortSignal) {
+  const parts = text.match(/\S+\s*/g) ?? [text];
+  for (let i = 0; i < parts.length; i += 3) {
+    if (signal?.aborted) return;
+    onDelta(parts.slice(i, i + 3).join(""));
+    await new Promise((r) => setTimeout(r, 28));
+  }
+}
+
 const result = (text: string): AiResult => ({ mode: "simulated", provider: ID, text: text.trim() });
 
 const STOP = new Set("a an the and or but of to in on for with about into from by is are be can could should would i me my we our you your it this that please help how what why when do does make give tell show explain draft write create plan prepare".split(" "));
@@ -135,6 +145,19 @@ export const simulatedProvider: AiProvider = {
   async runAgent({ agent, task }) {
     await wait(900, 1700);
     return result(agentOutput(agent, task));
+  },
+
+  // Streaming in simulated mode replays the template reply word by word; it is still labelled "Simulated"
+  async chatStream({ messages, agent, onDelta, signal }) {
+    const r = await this.chat({ messages, agent });
+    await replay(r.text, onDelta, signal);
+    return r;
+  },
+
+  async runAgentStream({ agent, task, onDelta, signal }) {
+    const r = await this.runAgent({ agent, task });
+    await replay(r.text, onDelta, signal);
+    return r;
   },
 
   async summarize({ text }) {

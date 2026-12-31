@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/toast";
 import { TypingDots } from "@/components/ui/typing";
 import { aiClient } from "@/lib/client/ai";
 import { addDoc, addTasks, extractActions } from "@/lib/client/ecosystem";
+import { createTypewriter } from "@/lib/client/typewriter";
 import { isAbort } from "@/lib/client/http";
 import type { Agent, AgentCategory } from "@/lib/data/agents";
 import { titleFrom, useStore, type ChatMessage, type Conversation } from "@/lib/store";
@@ -46,6 +47,8 @@ export function AssistantView() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // text of the reply that is currently streaming in (empty when idle)
+  const [stream, setStream] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Conversation | null>(null);
   const [draftAgentId, setDraftAgentId] = useState<string | null>(null);
@@ -79,7 +82,7 @@ export function AssistantView() {
   const agent = state.agents.find((a) => a.id === agentId) ?? null;
   const agentUsable = !agent || agent.status === "active";
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length, loading, error, conversation?.id]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: stream ? "auto" : "smooth", block: "end" }); }, [messages.length, loading, error, conversation?.id, stream]);
   useEffect(() => {
     const ta = taRef.current;
     if (!ta) return;
@@ -99,17 +102,37 @@ export function AssistantView() {
     setError(null);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
+    // the reply streams in and is revealed smoothly by a typewriter
+    let text = "", meta = { mode: (live === false ? "simulated" : "live") as ChatMessage["mode"], usedMarketData: false };
+    const tw = createTypewriter(setStream);
+    const commit = (content: string) => {
+      const now = new Date().toISOString();
+      patch(convId, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, { id: uid("msg"), role: "assistant", content, mode: meta.mode, agentId: a?.id, createdAt: now, usedMarketData: meta.usedMarketData }] }));
+    };
     try {
       // recent context window; it must start with a user turn
       const window = history.slice(-24);
       while (window.length > 1 && window[0].role !== "user") window.shift();
-      const res = await aiClient.chat(window.map(({ role, content }) => ({ role, content })), spec(a), ctrl.signal, state.watchlist);
-      const now = new Date().toISOString();
-      patch(convId, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, { id: uid("msg"), role: "assistant", content: res.text, mode: res.mode, agentId: a?.id, createdAt: now, usedMarketData: res.usedMarketData }] }));
+      const res = await aiClient.chatStream(window.map(({ role, content }) => ({ role, content })), spec(a), {
+        signal: ctrl.signal, watchlist: state.watchlist,
+        onMeta: (m) => { meta = { mode: m.mode, usedMarketData: m.usedMarketData }; },
+        onDelta: (t) => { text = t; tw.push(t); },
+      });
+      meta = { mode: res.mode, usedMarketData: Boolean(res.usedMarketData) };
+      await tw.finish();
+      commit(res.text);
     } catch (e) {
-      if (isAbort(e)) toast({ tone: "info", title: "Response stopped" });
-      else setError((e as Error).message);
+      if (isAbort(e)) {
+        // keep what was already written, clearly marked as stopped
+        if (text.trim()) commit(`${text.trimEnd()}\n\n*Stopped before finishing.*`);
+        toast({ tone: "info", title: "Response stopped" });
+      } else {
+        if (text.trim()) commit(`${text.trimEnd()}\n\n*The response was interrupted.*`);
+        setError((e as Error).message);
+      }
     } finally {
+      tw.stop();
+      setStream("");
       setLoading(false);
       busyRef.current = false;
       abortRef.current = null;
@@ -272,12 +295,20 @@ export function AssistantView() {
             ) : (
               <ul className="mx-auto max-w-3xl space-y-7">
                 {messages.map((m) => <MessageRow key={m.id} m={m} agents={state.agents} onSaveDoc={saveDoc} onCreateTasks={createTasks} />)}
-                {loading && (
+                {loading && (stream ? (
+                  <li className="flex gap-3.5" aria-live="off">
+                    <Avatar agent={agent} />
+                    <div className="min-w-0 flex-1">
+                      <span className="text-sm font-medium">{agent?.name ?? "OBSID Assistant"}</span>
+                      <RichText text={`${stream}▍`} className="mt-2 text-[0.95rem] leading-relaxed text-fg/90" />
+                    </div>
+                  </li>
+                ) : (
                   <li className="flex gap-3.5">
                     <Avatar agent={agent} />
                     <div className="pt-1.5"><TypingDots label={live === false ? "Preparing a simulated response" : "Thinking"} /></div>
                   </li>
-                )}
+                ))}
                 {error && (
                   <li role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
                     <TriangleAlert className="size-4 shrink-0" aria-hidden />

@@ -31,6 +31,13 @@ export interface AiContext {
   market?: string | null;
 }
 
+/** Streaming callbacks: onDelta receives each new piece of text as the model writes it. */
+export interface StreamOptions {
+  onDelta: (text: string) => void;
+  /** aborts the upstream request, e.g. when the visitor closes the page or presses Stop */
+  signal?: AbortSignal;
+}
+
 export interface AiProvider {
   readonly id: string;
   readonly label: string;
@@ -38,6 +45,9 @@ export interface AiProvider {
   readonly live: boolean;
   chat(input: { messages: AiTurn[]; agent?: AgentSpec; context?: AiContext }): Promise<AiResult>;
   runAgent(input: { agent: AgentSpec; task: string; context?: AiContext }): Promise<AiResult>;
+  /** Same as chat/runAgent, but text arrives through onDelta as it is generated. Resolves with the full result. */
+  chatStream(input: { messages: AiTurn[]; agent?: AgentSpec; context?: AiContext } & StreamOptions): Promise<AiResult>;
+  runAgentStream(input: { agent: AgentSpec; task: string; context?: AiContext } & StreamOptions): Promise<AiResult>;
   summarize(input: { text: string }): Promise<AiResult>;
 }
 
