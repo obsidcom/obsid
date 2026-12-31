@@ -6,7 +6,14 @@ import { FinalCta } from "@/components/site/final-cta";
 import { FeatureGrid, PageHero, Section, SectionHeading } from "@/components/site/section";
 import { ButtonLink } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "AI Agents", description: "Intelligent agents designed to assist, interact, automate, and operate across connected digital environments." };
+const shareTitle = "OBSID AI Agents — Answers, written live.";
+const shareText = "Run an agent on a real request and watch the answer arrive, word by word.";
+export const metadata: Metadata = {
+  title: "AI Agents",
+  description: "Intelligent agents designed to assist, interact, automate, and operate across connected digital environments.",
+  openGraph: { type: "website", siteName: "OBSID", title: shareTitle, description: shareText },
+  twitter: { card: "summary_large_image", site: "@obsidrun", creator: "@obsidrun", title: shareTitle, description: shareText },
+};
 
 export default function AgentsPage() {
   return (
