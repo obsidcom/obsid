@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
+### Added
+- Daily brief on the Overview: one click writes a short brief of your open tasks, watchlist moves (live Finnhub quotes), and recent agent runs, streamed live and built only from your own workspace data
+- The brief can be saved to Workspace documents, and its next steps turned into tasks
+
 ## [0.3.2] - 2026-12-31
 
 ### Added

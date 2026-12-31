@@ -3,6 +3,7 @@ import { ArrowRight, Bot, BriefcaseBusiness, Database, FilePlus2, KeyRound, List
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DailyBrief } from "@/components/dashboard/daily-brief";
 import { PageTitle } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,8 @@ export function OverviewView() {
           <QuickAction icon={FilePlus2} label="Write document" onClick={() => router.push("/dashboard/workspace?tab=documents&new=1")} />
         </div>
       </section>
+
+      <DailyBrief />
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="eco" className="card p-6">
