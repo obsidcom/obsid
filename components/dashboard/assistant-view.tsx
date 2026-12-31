@@ -149,8 +149,10 @@ export function AssistantView() {
   const createTasks = (m: ChatMessage) => {
     const items = extractActions(m.content);
     if (!items.length) return toast({ tone: "info", title: "No action items found", text: "Ask for a plan with next steps, then try again." });
-    let added = 0;
-    update((s) => { const r = addTasks(s, items, `From ${agent?.name ?? "Assistant"}`); added = r.added; return r.state; });
+    const source = `From ${agent?.name ?? "Assistant"}`;
+    // count against the current state now: a setState updater runs later, after the toast
+    const added = addTasks(state, items, source).added;
+    update((s) => addTasks(s, items, source).state);
     log(`Created tasks from a conversation`);
     toast({ title: added ? `${added} task${added === 1 ? "" : "s"} added` : "Tasks already exist", text: added ? "Open Workspace → Tasks to manage them." : "Those items are already open tasks." });
   };

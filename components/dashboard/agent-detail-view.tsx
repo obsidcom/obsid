@@ -179,8 +179,9 @@ export function AgentDetailView({ id }: { id: string }) {
     const items = extractActions(r.output);
     if (!items.length) return toast({ tone: "info", title: "No next steps found in this result" });
     const pid = state.tasks.find((t) => t.id === r.taskId)?.projectId;
-    let added = 0;
-    update((s) => { const x = addTasks(s, items, `From ${agent.name}`, pid); added = x.added; return x.state; });
+    // count against the current state now: a setState updater runs later, after the toast
+    const added = addTasks(state, items, `From ${agent.name}`, pid).added;
+    update((s) => addTasks(s, items, `From ${agent.name}`, pid).state);
     toast({ title: added ? `${added} task${added === 1 ? "" : "s"} added` : "Tasks already exist", text: added ? "Open Workspace → Tasks to manage them." : undefined });
   };
   const completeTask = (tid: string) => {
