@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { cn } from "@/lib/utils";
 
 /** A list item and any items nested (indented) under it */
-type Item = { text: string; sub: string[] };
+type Item = { text: string; sub: string[]; n?: number };
 
 type Block =
   | { kind: "p"; text: string }
@@ -61,7 +61,7 @@ function parse(text: string): Block[] {
             const marker = bullet.test(li) ? bullet : numbered.test(li) ? numbered : null;
             const text = marker ? li.replace(marker, "") : li.trim();
             const last = items[items.length - 1];
-            if (marker && (indentOf(li) <= base || !last)) items.push({ text, sub: [] }); // a top-level item
+            if (marker && (indentOf(li) <= base || !last)) items.push({ text, sub: [], n: marker === numbered ? parseInt(li, 10) : undefined }); // a top-level item; keeps its written number, so a list split by blank lines keeps counting
             else if (marker) last.sub.push(text);                                         // nested under the previous item
             else if (last) {                                                              // continuation line
               if (last.sub.length) last.sub[last.sub.length - 1] += ` ${text}`;
@@ -120,7 +120,7 @@ export function RichText({ text, className }: { text: string; className?: string
             : <p key={i} className="pt-1 text-[0.8rem] font-semibold uppercase tracking-[0.12em] text-muted">{inline(b.text)}</p>;
         if (b.kind === "code") return <pre key={i} className="overflow-x-auto rounded-xl border border-line bg-ink px-4 py-3 font-mono text-[0.8rem] leading-relaxed text-fg/90">{b.text}</pre>;
         if (b.kind === "ul") return <ul key={i} className="space-y-1.5">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.6em] size-1 shrink-0 rounded-full bg-lime" aria-hidden /><span className="min-w-0">{inline(it.text)}<SubList items={it.sub} /></span></li>)}</ul>;
-        if (b.kind === "ol") return <ol key={i} className="space-y-2">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.1em] grid size-5 shrink-0 place-items-center rounded-full border border-line-strong text-[0.65rem] text-muted">{k + 1}</span><span className="min-w-0">{inline(it.text)}<SubList items={it.sub} /></span></li>)}</ol>;
+        if (b.kind === "ol") return <ol key={i} className="space-y-2">{b.items.map((it, k) => <li key={k} className="flex gap-2.5"><span className="mt-[0.1em] grid size-5 shrink-0 place-items-center rounded-full border border-line-strong text-[0.65rem] text-muted">{it.n ?? k + 1}</span><span className="min-w-0">{inline(it.text)}<SubList items={it.sub} /></span></li>)}</ol>;
         return <p key={i}>{inline(b.text)}</p>;
       })}
     </div>
