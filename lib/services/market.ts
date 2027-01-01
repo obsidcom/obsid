@@ -29,7 +29,7 @@ export interface SymbolMetrics {
 }
 
 const BASE = "https://finnhub.io/api/v1";
-const TTL = { quote: 60_000, search: 10 * 60_000, status: 5 * 60_000, metrics: 6 * 60 * 60_000, profile: 24 * 60 * 60_000 };
+const TTL = { quote: 60_000, search: 10 * 60_000, status: 5 * 60_000, metrics: 6 * 60 * 60_000, profile: 24 * 60 * 60_000, news: 10 * 60_000 };
 const cache = new Map<string, { at: number; value: unknown }>();
 // Requests already on their way to Finnhub, so concurrent callers share one call
 const inflight = new Map<string, Promise<unknown>>();
@@ -108,6 +108,57 @@ export async function searchSymbols(q: string): Promise<SymbolMatch[]> {
     .filter((x) => SYMBOL_RE.test(x.symbol) && /Common Stock|ETP|ETF|ADR/i.test(x.type))
     .slice(0, 8)
     .map((x) => ({ symbol: x.symbol, description: x.description, type: x.type }));
+}
+
+export interface NewsItem { id: number; headline: string; summary: string; source: string; url: string; publishedAt: string; related: string }
+type RawNews = { id?: number; headline?: string; summary?: string; source?: string; url?: string; datetime?: number; related?: string };
+
+function cleanNews(raw: RawNews[], limit: number): NewsItem[] {
+  const seen = new Set<string>();
+  return (Array.isArray(raw) ? raw : [])
+    .filter((n) => n.headline && n.url && /^https?:\/\//.test(n.url) && n.datetime)
+    .filter((n) => { const k = n.headline!.trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => (b.datetime ?? 0) - (a.datetime ?? 0))
+    .slice(0, limit)
+    .map((n) => ({
+      id: n.id ?? 0, headline: n.headline!.trim().slice(0, 240), summary: (n.summary ?? "").trim().slice(0, 400),
+      source: (n.source ?? "").trim().slice(0, 60), url: n.url!, publishedAt: new Date((n.datetime ?? 0) * 1000).toISOString(), related: (n.related ?? "").slice(0, 60),
+    }));
+}
+
+/** Latest market news from Finnhub: general headlines, or one company's news from the past week. */
+export async function getNews(symbol?: string, limit = 20): Promise<{ items: NewsItem[]; fetchedAt: string; source: "live" | "cache" }> {
+  if (symbol) {
+    const d = (x: Date) => x.toISOString().slice(0, 10);
+    const r = await get<RawNews[]>(`/company-news?symbol=${encodeURIComponent(symbol)}&from=${d(new Date(Date.now() - 7 * 86_400_000))}&to=${d(new Date())}`, TTL.news);
+    return { items: cleanNews(r.value, limit), fetchedAt: r.fetchedAt, source: r.source };
+  }
+  const r = await get<RawNews[]>("/news?category=general", TTL.news);
+  return { items: cleanNews(r.value, limit), fetchedAt: r.fetchedAt, source: r.source };
+}
+
+/** Headlines for AI requests that ask about news, so answers cite real articles instead of guessing. */
+export async function newsContextFor(symbols: string[]): Promise<string | null> {
+  if (!marketConfigured()) return null;
+  try {
+    const sets = symbols.length
+      ? await Promise.all(symbols.slice(0, 3).map(async (s) => ({ s, r: await getNews(s, 5) })))
+      : [{ s: "", r: await getNews(undefined, 8) }];
+    const lines: string[] = [];
+    for (const { s, r } of sets) {
+      if (!r.items.length) { if (s) lines.push(`- ${s}: no news from the past week.`); continue; }
+      if (s) lines.push(`${s}:`);
+      for (const n of r.items) lines.push(`- "${n.headline}" (${n.source}, ${n.publishedAt})${n.summary && n.summary !== n.headline ? `: ${n.summary.slice(0, 200)}` : ""}`);
+    }
+    if (!lines.length) return null;
+    return [
+      `Recent news headlines from Finnhub${symbols.length ? ` for ${symbols.slice(0, 3).join(", ")}` : " (general market news)"}:`,
+      ...lines,
+      "Use only these headlines for news. Name the source and date for each item you mention. Don't invent news, quotes, or details beyond the headline and summary.",
+    ].join("\n");
+  } catch {
+    return null;
+  }
 }
 
 /**

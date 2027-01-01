@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field } from "@/components/ui/field";
 import { Tabs } from "@/components/ui/tabs";
+import { NewsPanel } from "@/components/dashboard/news-panel";
 import { useToast } from "@/components/ui/toast";
 import { assetClasses, type AssetClassKey } from "@/lib/data/content";
 import { useStore, type Holding } from "@/lib/store";
 import { uid } from "@/lib/utils";
 
-type Tab = "overview" | "markets" | "insights" | "discovery" | "risk";
+type Tab = "overview" | "markets" | "news" | "insights" | "discovery" | "risk";
 const shades = ["bg-lime", "bg-lime/75", "bg-lime/55", "bg-lime/40", "bg-lime/25", "bg-lime/15"];
 const riskWeight: Record<string, number> = { Low: 1, "Low–Medium": 2, Medium: 3, "Medium–High": 4, High: 5, "Very high": 6 };
 
@@ -80,10 +81,10 @@ export function FinanceView() {
     <div className="mx-auto max-w-6xl">
       <PageTitle title="Finance Intelligence" text="Understand your allocation and the risks behind it. Educational only, not financial advice." />
       <p className="mb-6 rounded-xl border border-line bg-surface/60 px-4 py-3 text-sm text-muted">
-        Portfolio entries are the amounts you add, used to show your allocation and its risks. The Markets tab shows live quotes from Finnhub. Information only, not investment advice.
+        Portfolio entries are the amounts you add, used to show your allocation and its risks. Markets shows live quotes and News shows live headlines, both from Finnhub. Information only, not investment advice.
       </p>
       <Tabs<Tab> className="mb-8 w-fit max-w-full" value={tab} onChange={setTab}
-        tabs={[{ value: "overview", label: "Portfolio" }, { value: "markets", label: "Markets" }, { value: "insights", label: "AI Insights" }, { value: "discovery", label: "Asset discovery" }, { value: "risk", label: "Risk information" }]} />
+        tabs={[{ value: "overview", label: "Portfolio" }, { value: "markets", label: "Markets" }, { value: "news", label: "News" }, { value: "insights", label: "AI Insights" }, { value: "discovery", label: "Asset discovery" }, { value: "risk", label: "Risk information" }]} />
 
       {tab === "overview" && (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -157,6 +158,7 @@ export function FinanceView() {
       )}
 
       {tab === "markets" && <MarketsPanel />}
+      {tab === "news" && <NewsPanel />}
 
       {tab === "insights" && (
         <div>

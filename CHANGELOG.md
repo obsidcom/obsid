@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.0] - 2027-01-01
+
+### Added
+- Market news: a News tab in Finance with live Finnhub headlines, top stories or any watchlist symbol's news from the past week, each linking to the original article
+- The Assistant answers news questions ("latest news on NVDA", "berita pasar hari ini") from real Finnhub headlines and names the source and date
+- New route: `/api/market/news`
+
 ## [0.6.0] - 2027-01-01
 
 ### Added

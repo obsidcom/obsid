@@ -1,5 +1,5 @@
 import "server-only";
-import { marketContextFor, SYMBOL_RE } from "./market";
+import { marketContextFor, newsContextFor, SYMBOL_RE } from "./market";
 import type { AiContext } from "./ai/types";
 
 /** Watchlist sent by the client: up to 12 valid ticker symbols, or an empty list. */
@@ -27,7 +27,11 @@ export function symbolsIn(text: string, watchlist: string[]): string[] {
 /** Shared context for an AI request, built from other modules on the server. */
 export async function buildContext(text: string, watchlist: string[]): Promise<AiContext> {
   const symbols = symbolsIn(text, watchlist);
-  return { market: symbols.length ? await marketContextFor(symbols) : null };
+  // headlines only when the message asks for news (English or Indonesian)
+  const wantsNews = /\b(news|headlines?|berita|kabar)\b/i.test(text);
+  const [quotes, news] = await Promise.all([symbols.length ? marketContextFor(symbols) : null, wantsNews ? newsContextFor(symbols) : null]);
+  const market = [quotes, news].filter(Boolean).join("\n\n");
+  return { market: market || null };
 }
 
 // Agent runs already in progress, keyed by visitor + task, so a double click or a resent
