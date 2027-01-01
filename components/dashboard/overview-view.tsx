@@ -3,6 +3,7 @@ import { ArrowRight, Bot, BriefcaseBusiness, Database, FilePlus2, KeyRound, List
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AskWorkCard } from "@/components/dashboard/coming-soon";
 import { DailyBrief } from "@/components/dashboard/daily-brief";
 import { PageTitle } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
@@ -73,6 +74,7 @@ export function OverviewView() {
       </section>
 
       <DailyBrief />
+      <AskWorkCard />
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="eco" className="card p-6">

@@ -15,7 +15,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import { uid } from "@/lib/utils";
 
 export interface User { name: string; email: string; joinedAt: string }
-export interface ChatMessage { id: string; role: "user" | "assistant"; content: string; mode?: "live" | "simulated"; agentId?: string; createdAt: string; /** live Finnhub data was in this reply's context */ usedMarketData?: boolean }
+export interface ChatMessage { id: string; role: "user" | "assistant"; content: string; mode?: "live" | "simulated"; agentId?: string; createdAt: string; /** live Finnhub data was in this reply's context */ usedMarketData?: boolean; /** the user's Workspace was in this reply's context */ usedWorkspace?: boolean }
 export interface Conversation { id: string; title: string; agentId: string | null; messages: ChatMessage[]; createdAt: string; updatedAt: string; pinned?: boolean }
 export interface Task { id: string; title: string; done: boolean; priority: "low" | "normal" | "high"; projectId?: string; createdAt: string; /** where the task came from, e.g. "Atlas run" */ source?: string }
 export interface Project { id: string; name: string; description: string; createdAt: string }

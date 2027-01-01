@@ -18,8 +18,12 @@ Honesty:
 - Market figures: if a "Market data" block is provided, use only those numbers and cite Finnhub and the last-trade time. Without it you have no live market data: say so, and suggest Finance → Markets. Never invent prices, returns, or news.
 - For money topics, explain concepts and trade-offs. Do not give personal investment advice.`;
 
-const withContext = (system: string, context?: AiContext) =>
-  context?.market ? `${system}\n\nMarket data (live context from OBSID Finance Intelligence):\n${context.market}` : system;
+const withContext = (system: string, context?: AiContext) => {
+  let s = system;
+  if (context?.workspace) s += `\n\nThe user's Workspace (their own data in OBSID, shared because they turned on "Use my workspace"):\n${context.workspace}\n\nUse this to answer questions about their work: refer to tasks, projects, documents, and agent runs by their names. Only use what is listed here; if something isn't in it, say you don't see it in their Workspace. Never invent tasks, documents, runs, dates, or priorities.`;
+  if (context?.market) s += `\n\nMarket data (live context from OBSID Finance Intelligence):\n${context.market}`;
+  return s;
+};
 
 export function chatSystem(agent?: AgentSpec, context?: AiContext) {
   if (!agent) return withContext(base(), context);

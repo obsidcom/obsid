@@ -1,9 +1,7 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Activity, ArrowUp, Bot, Check, ClipboardList, Copy, FilePlus2, History, Lightbulb, ListPlus, MessageSquarePlus, MessagesSquare, Pencil, PenLine,
-  RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, Wallet, type LucideIcon,
-} from "lucide-react";
+import {  Activity, ArrowUp, Bot, Check, ClipboardList, Copy, FilePlus2, History, Lightbulb, ListPlus, MessageSquarePlus, MessagesSquare, Pencil, PenLine,
+  RotateCcw, Search, Sparkles, Square, Trash2, TriangleAlert, Wallet, type LucideIcon, BriefcaseBusiness } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { RichText } from "@/components/ui/rich-text";
 import { ShareButton } from "@/components/ui/share-button";
+import { workspaceContext } from "@/lib/client/workspace-context";
 import { useToast } from "@/components/ui/toast";
 import { TypingDots } from "@/components/ui/typing";
 import { aiClient } from "@/lib/client/ai";
@@ -59,6 +58,10 @@ export function AssistantView() {
   const endRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const params = useSearchParams();
+  // "Use my workspace": the visitor's own tasks, documents, and runs go with each question when on
+  const [useWs, setUseWs] = useState(false);
+  useEffect(() => { try { setUseWs(localStorage.getItem("obsid:useWorkspace") === "1"); } catch { /* storage unavailable */ } }, []);
+  const toggleWs = (v: boolean) => { setUseWs(v); try { localStorage.setItem("obsid:useWorkspace", v ? "1" : "0"); } catch { /* storage unavailable */ } };
   const router = useRouter();
 
   // ?agent=<id> starts a new conversation with that agent; ?new=1 starts a blank one
@@ -66,6 +69,7 @@ export function AssistantView() {
     if (!ready) return;
     const a = params.get("agent");
     const prompt = params.get("prompt");
+    if (params.get("workspace") === "1") toggleWs(true);
     if (a || params.get("new") || prompt) {
       update((s) => ({ ...s, activeConversationId: null }));
       setDraftAgentId(a && state.agents.some((x) => x.id === a) ? a : null);
@@ -105,17 +109,18 @@ export function AssistantView() {
     abortRef.current = ctrl;
     // the reply streams in and is revealed smoothly by a typewriter
     let text = "", meta = { mode: (live === false ? "simulated" : "live") as ChatMessage["mode"], usedMarketData: false };
+    const withWs = useWs;
     const tw = createTypewriter(setStream);
     const commit = (content: string) => {
       const now = new Date().toISOString();
-      patch(convId, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, { id: uid("msg"), role: "assistant", content, mode: meta.mode, agentId: a?.id, createdAt: now, usedMarketData: meta.usedMarketData }] }));
+      patch(convId, (c) => ({ ...c, updatedAt: now, messages: [...c.messages, { id: uid("msg"), role: "assistant", content, mode: meta.mode, agentId: a?.id, createdAt: now, usedMarketData: meta.usedMarketData, usedWorkspace: withWs || undefined }] }));
     };
     try {
       // recent context window; it must start with a user turn
       const window = history.slice(-24);
       while (window.length > 1 && window[0].role !== "user") window.shift();
       const res = await aiClient.chatStream(window.map(({ role, content }) => ({ role, content })), spec(a), {
-        signal: ctrl.signal, watchlist: state.watchlist,
+        signal: ctrl.signal, watchlist: state.watchlist, workspace: withWs ? workspaceContext(state) : undefined,
         onMeta: (m) => { meta = { mode: m.mode, usedMarketData: m.usedMarketData }; },
         onDelta: (t) => { text = t; tw.push(t); },
       });
@@ -353,7 +358,13 @@ export function AssistantView() {
             <Button type="submit" size="sm" className="size-10 !px-0" aria-label="Send message" disabled={!input.trim() || !agentUsable}><ArrowUp className="size-4" /></Button>
           )}
         </form>
-        <p className="mt-2 text-center text-xs text-subtle">Enter to send · Shift + Enter for a new line</p>
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" onClick={() => toggleWs(!useWs)} aria-pressed={useWs}
+            className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors", useWs ? "border-lime/50 bg-lime/10 text-fg" : "border-line text-subtle hover:border-line-strong hover:text-fg")}>
+            <BriefcaseBusiness className="size-3" aria-hidden /> Use my workspace{useWs ? " · On" : ""}
+          </button>
+          <p className="text-xs text-subtle">Enter to send · Shift + Enter for a new line</p>
+        </div>
       </section>
 
       <Modal open={historyOpen} onClose={() => setHistoryOpen(false)} title="Conversations">
@@ -398,6 +409,7 @@ function MessageRow({ m, title, agents, onSaveDoc, onCreateTasks }: { m: ChatMes
           <span className="text-sm font-medium">{agent?.name ?? "OBSID Assistant"}</span>
           {m.mode === "simulated" && <Badge tone="info">Simulated response</Badge>}
           {m.usedMarketData && <Badge tone="lime"><Activity className="size-3" aria-hidden /> Finnhub market data</Badge>}
+          {m.usedWorkspace && <Badge tone="lime"><BriefcaseBusiness className="size-3" aria-hidden /> Your workspace</Badge>}
         </div>
         <RichText text={m.content} className="mt-2 text-[0.95rem] leading-relaxed text-fg/90" />
         <div className="mt-2 flex flex-wrap gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">

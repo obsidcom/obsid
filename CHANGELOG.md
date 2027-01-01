@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-01
+
+### Added
+- Ask about your work: with "Use my workspace" on, the Assistant answers from your own tasks, projects, documents, and recent agent runs, and the reply is labelled "Your workspace"; the workspace is sent only when the toggle is on
+- Overview card with example questions that open the Assistant with your workspace on
+
 ## [0.5.0] - 2026-12-31
 
 ### Added

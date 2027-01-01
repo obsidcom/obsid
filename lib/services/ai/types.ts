@@ -29,6 +29,8 @@ export interface AgentSpec {
 export interface AiContext {
   /** Finnhub quotes block, with source and times */
   market?: string | null;
+  /** the user's own Workspace (tasks, projects, documents, agent runs), sent only when they turn on "Use my workspace" */
+  workspace?: string | null;
 }
 
 /** Streaming callbacks: onDelta receives each new piece of text as the model writes it. */

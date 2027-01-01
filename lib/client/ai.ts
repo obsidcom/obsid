@@ -16,7 +16,7 @@ export const aiClient = {
     apiRequest<AiReply>("/api/agents/run", { body: { agent, task, watchlist }, signal, timeoutMs: 65000 }),
   /** Streaming chat: onDelta gets the text as it is written; resolves with the full reply. */
   chatStream: (messages: AiTurn[], agent: AgentSpec | undefined, o: StreamCallbacks) =>
-    streamReply("/api/chat", { messages, agent, watchlist: o.watchlist, stream: true }, o),
+    streamReply("/api/chat", { messages, agent, watchlist: o.watchlist, workspace: o.workspace || undefined, stream: true }, o),
   runAgentStream: (agent: AgentSpec, task: string, o: StreamCallbacks) =>
     streamReply("/api/agents/run", { agent, task, watchlist: o.watchlist, stream: true }, o),
   summarize: (text: string, signal?: AbortSignal) =>
@@ -29,6 +29,8 @@ export interface StreamCallbacks {
   onMeta?: (meta: { mode: AiResult["mode"]; usedMarketData: boolean }) => void;
   signal?: AbortSignal;
   watchlist?: string[];
+  /** the user's Workspace as text, sent only when "Use my workspace" is on */
+  workspace?: string;
 }
 
 async function streamReply(path: string, body: unknown, o: StreamCallbacks): Promise<AiReply> {
