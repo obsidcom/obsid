@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Logo } from "@/components/site/logo";
 import { SocialIcon } from "@/components/site/social-icon";
 import { useToast } from "@/components/ui/toast";
-import { TokenAddress } from "@/components/site/token-band";
 import { mainNav, site, socials, token } from "@/lib/site";
 
 const ecosystem = [
@@ -53,12 +52,10 @@ export function Footer() {
       <div className="border-t border-line/60">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} OBSID. All rights reserved.</p>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p>
             <a href={token.launchpad.href} target="_blank" rel="noopener noreferrer" className="text-muted transition-colors hover:text-fg">
               {token.ticker} on {token.chain}
             </a>
-            <span aria-hidden>·</span>
-            <TokenAddress short className="!rounded-lg !px-2 !py-1" />
           </p>
           <p>Live AI by Google Gemini. Market data by Finnhub.</p>
         </div>

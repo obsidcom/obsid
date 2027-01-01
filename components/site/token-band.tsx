@@ -1,36 +1,10 @@
 "use client";
-import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/site/reveal";
-import { useToast } from "@/components/ui/toast";
 import { token } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-/** Copyable contract address. */
-export function TokenAddress({ className, short = false }: { className?: string; short?: boolean }) {
-  const toast = useToast();
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(token.address);
-      setCopied(true);
-      toast({ title: "Contract address copied", text: `${token.ticker} on ${token.chain}` });
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      toast({ tone: "error", title: "Couldn't copy", text: "Select the address and copy it manually." });
-    }
-  };
-  const shown = short ? `${token.address.slice(0, 6)}…${token.address.slice(-4)}` : token.address;
-  return (
-    <button onClick={copy} aria-label={`Copy ${token.ticker} contract address ${token.address}`}
-      className={cn("group inline-flex max-w-full items-center gap-2.5 rounded-xl border border-line bg-ink/70 px-3.5 py-2.5 text-left transition-colors hover:border-lime/50", className)}>
-      <span className="min-w-0 break-all font-mono text-[0.8rem] text-fg/90 sm:text-sm">{shown}</span>
-      {copied ? <Check className="size-4 shrink-0 text-lime" aria-hidden /> : <Copy className="size-4 shrink-0 text-subtle transition-colors group-hover:text-fg" aria-hidden />}
-    </button>
-  );
-}
-
-/** $OBSID token section: ticker, chain, contract address, and the launchpad page. */
+/** $OBSID token section: ticker, chain, and the launchpad page. No address or token figures are shown. */
 export function TokenBand({ className }: { className?: string }) {
   return (
     <section id="token" aria-labelledby="token-h" className={cn("relative py-20 md:py-28", className)}>
@@ -48,12 +22,11 @@ export function TokenBand({ className }: { className?: string }) {
               View on {token.launchpad.label} <ArrowUpRight className="size-4" aria-hidden />
             </a>
           </div>
-          <div className="relative mt-8">
-            <p className="text-[0.7rem] uppercase tracking-[0.18em] text-subtle">Contract address · {token.chain}</p>
-            <TokenAddress className="mt-2 w-full sm:w-auto" />
+          <div className="relative mt-8 flex flex-wrap items-center gap-3 text-sm">
+            <span className="inline-flex items-center gap-2 rounded-full border border-line px-3.5 py-1.5 text-muted"><span className="size-1.5 rounded-full bg-lime" aria-hidden />Chain · {token.chain}</span>
           </div>
           <p className="relative mt-6 text-xs leading-relaxed text-subtle">
-            Always check the contract address before you trade. {token.ticker} is a community token and is not required to use OBSID. Nothing on this site is financial advice, and crypto assets can lose all of their value.
+            {token.ticker} is a community token and is not required to use OBSID. Nothing on this site is financial advice, and crypto assets can lose all of their value.
           </p>
         </Reveal>
       </div>

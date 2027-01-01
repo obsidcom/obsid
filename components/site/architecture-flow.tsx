@@ -1,4 +1,4 @@
-import { AppWindow, Database, Gauge, KeyRound, Layers, LineChart, Plug, Server, Sparkles, type LucideIcon } from "lucide-react";
+import { AppWindow, Coins, Database, Gauge, KeyRound, Layers, LineChart, Plug, Server, Sparkles, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Stage { icon: LucideIcon; name: string; text: string; path: string }
@@ -17,6 +17,7 @@ const providers: { icon: LucideIcon; name: string; now: string; fallback: string
   { icon: Gauge, name: "Rate limits", now: "Upstash Redis", fallback: "In-memory limiter" },
   { icon: KeyRound, name: "Accounts", now: "Supabase Auth (optional)", fallback: "Guest workspace" },
   { icon: Database, name: "Data", now: "Supabase sync", fallback: "Browser storage" },
+  { icon: Coins, name: "Token", now: "$OBSID on X Layer", fallback: "OBSID works without it" },
 ];
 
 function StageCard({ s }: { s: Stage }) {

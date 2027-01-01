@@ -28,7 +28,7 @@ export const socials: { key: string; label: string; handle?: string; href: strin
 /** Live channels only, for compact placements like the navbar */
 export const liveSocials = socials.filter((s) => s.href);
 
-/** $OBSID community token. Only verified links: the Xeno token page was checked to resolve to "Obsid (OBSID)". */
+/** $OBSID community token on X Layer. The address is used only to link the Xeno token page (verified); it is not shown on the site. */
 export const token = {
   ticker: "$OBSID",
   name: "Obsid",
