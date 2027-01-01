@@ -80,9 +80,10 @@ $OBSID is the community token of OBSID, live on **X Layer** and launched on **[X
 |---|---|
 | **Ticker** | $OBSID |
 | **Chain** | X Layer |
-| **Launchpad** | [Xeno](https://xeno.cash/token/0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa) |
+| **Contract address** | `0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa` |
+| **Launchpad** | [xeno.cash/token/0xdc5f…4baa](https://xeno.cash/token/0xdc5fe78e9c73cf8f6bea0c8314e0860c4fc94baa) |
 
-$OBSID is not required to use OBSID. Nothing here is financial advice, and crypto assets can lose all of their value.
+Always check the contract address before you trade. The official address is the one above, also shown on [obsid.run](https://obsid.run) and posted by [@obsidrun](https://x.com/obsidrun). $OBSID is not required to use OBSID. Nothing here is financial advice, and crypto assets can lose all of their value.
 
 ---
 
